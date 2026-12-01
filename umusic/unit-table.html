@@ -412,7 +412,8 @@
   </div>
 </div>
 
-<script src="../mesas.js"></script>
+<script src="mesas-umusic.js"></script>
+<script src="personas.js" charset="utf-8"></script>
 
 <!-- ===== EVENTOS DE META (FLAMBAO) · avisos de la Unit Table ===== -->
 <script>
@@ -421,7 +422,7 @@
   var P = new URLSearchParams(location.search);
   var PIXEL_ID = '1641532077166499', PRECIO = 3.99, MONEDA = 'EUR';
   var REST = (location.pathname.split('/').filter(Boolean)[0] || 'home');
-  var PROX = (window.MESAS_PROXIMAS && window.MESAS_PROXIMAS[P.get('categoria') || 'Conocer Gente Nueva']) || [];
+  var PROX = (window.MESAS_PROXIMAS && window.MESAS_PROXIMAS[P.get('categoria') || 'Cenas Flambao']) || [];
   var RESERVA = { categoria: P.get('categoria') || '', fecha: P.get('dia') || (PROX[0] ? PROX[0].dia : ''), hora: P.get('hora') || (PROX[0] ? PROX[0].hora : '') };
 
   // Si esta página se abre SOLA (no dentro de la landing), el píxel se carga aquí
@@ -505,120 +506,17 @@
   //  · Cada persona está en 2 mesas distintas; cuando acepte una, quítala de la otra.
   // ═══════════════════════════════════════════════════════════════
   // ═══ FOTOS (por nombre, en minúsculas). Se usan en TODAS las mesas donde salga esa persona ═══
-  const FOTOS = {
-    'fran': '../fotos/personas/fran.jpg',
-    'jose luis': '../fotos/personas/jose-luis.jpg',
-    'angeles': '../fotos/personas/angeles.jpg',
-    'julio': '../fotos/personas/julio.jpg',
-    'marta': '../fotos/personas/marta.jpg',
-    'joaquin': '../fotos/personas/joaquin.jpg',
-    'miguel alvaro': '../fotos/personas/miguel-alvaro.jpg',
-    'anina': '../fotos/personas/anina.jpg',
-    'manuel': '../fotos/personas/manuel.jpg',
-    'maria': '../fotos/personas/maria.jpg',
-    'olga': '../fotos/personas/olga.jpg',
-    'guillermo': '../fotos/personas/guillermo.jpg',
-    'ale': '../fotos/personas/ale.jpg',
-    'ana': '../fotos/personas/ana.jpg',
-    'carlos272': '../fotos/personas/carlos272.jpg',
-    'jacobo': '../fotos/personas/jacobo.jpg',
-    'benja': '../fotos/personas/benja.jpg',
-    'david': '../fotos/personas/david.jpg',
-    'francesca': '../fotos/personas/francesca.jpg',
-    'natalia': '../fotos/personas/natalia.jpg',
-    'bea': '../fotos/personas/bea.jpg',
-    'magali': '../fotos/personas/magali.jpg',
-    'oscar': '../fotos/personas/oscar.jpg',
-    'adriana': '../fotos/personas/adriana.jpg',
-  };
-
-  const MESAS = [
-
-    // ┌──────────────────────────────────────────────────────────┐
-    // │ CONOCER GENTE NUEVA · MESA 1                             │
-    // └──────────────────────────────────────────────────────────┘
-    { categoria: 'Conocer Gente Nueva', dia: 'Viernes, 13 de noviembre', hora: '14:00', sentados: [
-        { nombre: 'Fran', foto: '' },
-        { nombre: 'Anina', foto: '' },
-        { nombre: 'José Luis', foto: '' },
-        { nombre: 'Ana', foto: '' },
-    ]},
-
-    // ┌──────────────────────────────────────────────────────────┐
-    // │ CONOCER GENTE NUEVA · MESA 2                             │
-    // └──────────────────────────────────────────────────────────┘
-    { categoria: 'Conocer Gente Nueva', dia: 'Miércoles, 18 de noviembre', hora: '20:00', sentados: [
-        { nombre: 'Olga', foto: '' },
-        { nombre: 'Joaquín', foto: '' },
-        { nombre: 'Bea', foto: '' },
-        { nombre: 'Carlos272', foto: '' },
-    ]},
-
-    // ┌──────────────────────────────────────────────────────────┐
-    // │ NEGOCIOS · MESA 1                                        │
-    // └──────────────────────────────────────────────────────────┘
-    { categoria: 'Negocios', dia: 'Miércoles, 11 de noviembre', hora: '14:00', sentados: [
-        { nombre: 'Fran', foto: '' },
-        { nombre: 'Olga', foto: '' },
-        { nombre: 'Oscar', foto: '' },
-        { nombre: 'María', foto: '' },
-    ]},
-
-    // ┌──────────────────────────────────────────────────────────┐
-    // │ NEGOCIOS · MESA 2                                        │
-    // └──────────────────────────────────────────────────────────┘
-    { categoria: 'Negocios', dia: 'Jueves, 19 de noviembre', hora: '14:00', sentados: [
-        { nombre: 'Anina', foto: '' },
-        { nombre: 'Joaquín', foto: '' },
-        { nombre: 'Magali', foto: '' },
-        { nombre: 'Julio', foto: '' },
-    ]},
-
-    // ┌──────────────────────────────────────────────────────────┐
-    // │ ABIERTO AL AMOR · MESA 1                                 │
-    // └──────────────────────────────────────────────────────────┘
-    { categoria: 'Abierto al Amor', dia: 'Jueves, 12 de noviembre', hora: '20:00', sentados: [
-        { nombre: 'José Luis', foto: '' },
-        { nombre: 'Bea', foto: '' },
-        { nombre: 'Benja', foto: '' },
-        { nombre: 'Angeles', foto: '' },
-    ]},
-
-    // ┌──────────────────────────────────────────────────────────┐
-    // │ ABIERTO AL AMOR · MESA 2                                 │
-    // └──────────────────────────────────────────────────────────┘
-    { categoria: 'Abierto al Amor', dia: 'Viernes, 20 de noviembre', hora: '20:00', sentados: [
-        { nombre: 'Ana', foto: '' },
-        { nombre: 'Carlos272', foto: '' },
-        { nombre: 'Adriana', foto: '' },
-        { nombre: 'Jacobo', foto: '' },
-    ]},
-
-    // ┌──────────────────────────────────────────────────────────┐
-    // │ NUEVOS COMIENZOS · MESA 1                                │
-    // └──────────────────────────────────────────────────────────┘
-    { categoria: 'Nuevos Comienzos', dia: 'Miércoles, 11 de noviembre', hora: '20:00', sentados: [
-        { nombre: 'Oscar', foto: '' },
-        { nombre: 'Magali', foto: '' },
-        { nombre: 'Benja', foto: '' },
-        { nombre: 'Adriana', foto: '' },
-    ]},
-
-    // ┌──────────────────────────────────────────────────────────┐
-    // │ NUEVOS COMIENZOS · MESA 2                                │
-    // └──────────────────────────────────────────────────────────┘
-    { categoria: 'Nuevos Comienzos', dia: 'Viernes, 13 de noviembre', hora: '20:00', sentados: [
-        { nombre: 'María', foto: '' },
-        { nombre: 'Julio', foto: '' },
-        { nombre: 'Angeles', foto: '' },
-        { nombre: 'Jacobo', foto: '' },
-    ]},
-
-  ];
+  const FOTOS = window.UM_FOTOS || {};      // ← están en personas.js
+  const MESAS = (window.UM_MESAS || []).concat([
+    { categoria: 'Cena + Karaoke',         sentados: [{ nombre: 'Marta' }, { nombre: 'Joaquín' }, { nombre: 'Bea' }, { nombre: 'Julio' }] },
+    { categoria: 'Cena + DJ con pianista', sentados: [{ nombre: 'Olga' }, { nombre: 'Fran' }, { nombre: 'Natalia' }, { nombre: 'Oscar' }] },
+    { categoria: 'Cena + Flamenco',        sentados: [{ nombre: 'María' }, { nombre: 'Guillermo' }, { nombre: 'Magali' }, { nombre: 'Jacobo' }] },
+    { categoria: 'Cenas Flambao',          sentados: [{ nombre: 'Ana' }, { nombre: 'Carlos272' }, { nombre: 'Anina' }, { nombre: 'José Luis' }] }
+  ]);      // ← están en personas.js
 
   const params = new URLSearchParams(window.location.search);
   let nombreRaw = (params.get('nombre') || '').trim();
-  const categoria = params.get('categoria') || 'Conocer Gente Nueva';
+  const categoria = params.get('categoria') || 'Cenas Flambao';
   const proximas = (window.MESAS_PROXIMAS && window.MESAS_PROXIMAS[categoria]) || [];
   const dia = params.get('dia') || (proximas[0] ? proximas[0].dia : '');
   const hora = params.get('hora') || (proximas[0] ? proximas[0].hora : '');
@@ -687,6 +585,10 @@
   // ── Color e info de cada categoría (para cambiar un color, toca solo el "color" de aquí) ──
   const CATEGORIAS = {
     'conocer gente nueva': { color:'#2E9E5B', texto:'Sin expectativas concretas: personas que no se conocen de antes se sientan juntas y la conversación fluye de forma natural. Es la categoría más popular y la mejor para empezar.' },
+    'cena + karaoke':         { color:'#8B2FD1', texto:'Viernes de 20:00 a 00:00 h: cena y cara-oke en UMusic Piano Bar Casa Chicote. El menú completo cuesta 45 €.' },
+    'cena + dj con pianista': { color:'#1B5FAE', texto:'Jueves: cena con música en directo, DJ y pianista en UMusic Piano Bar Casa Chicote.' },
+    'cena + flamenco':        { color:'#D62828', texto:'Domingo: cena con flamenco en UMusic Piano Bar Casa Chicote.' },
+    'cenas flambao':          { color:'#3FA34D', texto:'La cena Flambao de los miércoles en UMusic Piano Bar Casa Chicote: ocho asientos para conocer gente nueva.' },
     'abierto al amor':     { color:'#D62828', texto:'Para quienes quieren abrirse al amor. Una mesa con la intención de conocer a alguien especial alrededor de una buena cena.' },
     'negocios':            { color:'#2563C9', texto:'Para hacer contactos profesionales. Networking cara a cara y alrededor de una mesa, mucho más natural que un evento de negocios.' },
     'nuevos comienzos':    { color:'#F2B705', ink:'#1d1d1b', dark:'#A67C00', texto:'Para empezar de cero: una nueva ciudad, una nueva etapa. Una mesa para encontrar gente con la que arrancar con buen pie.' },
@@ -961,8 +863,8 @@
 
   // ── Google Form (solo cuando ya ha pagado: sin pago no hay asiento) ──
   //    El Form no tiene campo de email: va en el campo del teléfono.
-  async function enviarInscripcion(nombreCompleto, email, telefono){
-    const mesaInfo = categoria + (dia ? (', ' + dia + (hora ? (' ' + hora) : '')) : '');
+  async function enviarInscripcion(nombreCompleto, email, telefono, estado){   // estado: 'pendiente' (al pulsar Siguiente) o 'pagado' (cuando Stripe confirma)
+    const mesaInfo = categoria + (dia ? (', ' + dia + (hora ? (' ' + hora) : '')) : '') + ' · ' + (estado === 'pagado' ? 'PAGADO' : 'PENDIENTE DE PAGO');
     if(!FORM_ID || !FORM_ENTRY_NOMBRE || !FORM_ENTRY_TELEFONO) return;
     const body = new URLSearchParams();
     if(FORM_ENTRY_APELLIDOS){
@@ -1098,6 +1000,12 @@
     guardarMesa();
     try{ localStorage.setItem('flb_ultimo', JSON.stringify(datosUsuario)); }catch(e2){}
     if(window.avisarMeta) avisarMeta('lead', { nombre: nom, apellidos: ape, email: email, telefono: '+' + prefijoActual.cod + telLocal }); // META
+
+    // También al Google Form, marcado como PENDIENTE DE PAGO: así tenemos sus datos aunque no pague. Una sola vez por persona y mesa.
+    try{
+      const kForm = 'flb_form_pend|' + claveMesa + '|' + email.toLowerCase();
+      if(!localStorage.getItem(kForm)){ localStorage.setItem(kForm, '1'); enviarInscripcion(nom + ' ' + ape, email, '+' + prefijoActual.cod + telLocal, 'pendiente'); }
+    }catch(e3){ enviarInscripcion(nom + ' ' + ape, email, '+' + prefijoActual.cod + telLocal, 'pendiente'); }
 
     if(esInvitado){
       // Entra por invitación: pasa a su propia mesa (sin modo invitado) y allí se abre el pago
@@ -1596,7 +1504,7 @@ document.getElementById('btnShare').addEventListener('click', async function(){
       if(eraNuevo){
         if(window.avisarMeta) avisarMeta('compra'); // META: pago confirmado por Stripe
         renderOtros();
-        if(datosUsuario) enviarInscripcion(nombreRaw, datosUsuario.email, datosUsuario.telefono);
+        if(datosUsuario) enviarInscripcion(nombreRaw, datosUsuario.email, datosUsuario.telefono, 'pagado');
         cargarFotos();
         prepararImagenInvitacion();
         mostrarGracias();

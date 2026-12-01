@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Flambao · Mesas en UMusic Piano Bar Casa Chicote</title>
+<meta name="description" content="Todas las mesas Flambao disponibles en UMusic Piano Bar Casa Chicote. Elige el día y siéntate." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Montserrat:ital,wght@0,300;0,400;0,600;0,700;0,800&display=swap" rel="stylesheet" />
+<style>
+  :root{ --red:#002d74; --dark:#1d1d1b; --cream:#FFFFFF; --gray:#6B6B6B; --border:#E8E8E8; }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  html,body{max-width:100%;overflow-x:hidden;}
+  body{font-family:'Montserrat',sans-serif;background:#f6f8fd;color:var(--dark);line-height:1.5;}
+  body.modal-open{overflow:hidden;}
+
+  .sam-fav-banner{background:linear-gradient(135deg,#c9a227,#f0c040);color:var(--dark);text-align:center;padding:9px 12px;font-family:'Playfair Display',serif;font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;}
+  .topbar{display:flex;align-items:center;justify-content:center;padding:20px 24px;border-bottom:1px solid var(--border);background:#fff;}
+  .topbar img{height:44px;width:auto;}
+  .page{max-width:1240px;margin:0 auto;padding:44px 28px 90px;}
+
+  /* ===== CABECERA (web: texto a la izquierda, fotos a la derecha) ===== */
+  .hero{display:grid;grid-template-columns:1fr;gap:26px;align-items:center;margin-bottom:46px;}
+  .rest-eyebrow{font-size:12px;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--red);display:block;margin-bottom:12px;}
+  h1.rest-title{font-family:'Playfair Display',serif;font-size:clamp(34px,5vw,58px);font-weight:900;line-height:1.05;letter-spacing:-.02em;margin-bottom:14px;}
+  h1.rest-title em{font-style:italic;color:var(--red);}
+  .rest-location{font-size:16px;font-weight:600;color:var(--dark);}
+  .rest-lead{font-size:16px;color:var(--gray);margin-top:14px;max-width:520px;}
+  .photos-row{display:flex;gap:14px;}
+  .photos-row img{flex:1;width:0;aspect-ratio:4/3;object-fit:cover;border-radius:16px;display:block;box-shadow:0 10px 30px rgba(0,45,116,.12);}
+  @media (min-width:900px){ .hero{grid-template-columns:1.05fr 1fr;gap:56px;} }
+
+  /* ===== SELECTOR DE DÍA ===== */
+  .sel-titulo{font-family:'Playfair Display',serif;font-weight:900;font-size:clamp(26px,3.4vw,36px);text-align:center;margin-bottom:6px;}
+  .sel-sub{font-size:15px;color:var(--gray);text-align:center;margin-bottom:22px;}
+  .dias{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-bottom:40px;}
+  .dia-btn{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:150px;padding:14px 22px;background:#fff;border:1.5px solid var(--border);border-radius:14px;cursor:pointer;font-family:inherit;color:var(--dark);transition:.2s;}
+  .dia-btn small{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gray);}
+  .dia-btn strong{font-family:'Playfair Display',serif;font-size:19px;font-weight:700;}
+  .dia-btn:hover{border-color:var(--red);}
+  .dia-btn.activo{background:var(--red);border-color:var(--red);color:#fff;box-shadow:0 10px 24px rgba(0,45,116,.25);}
+  .dia-btn.activo small{color:#cfd9ee;}
+
+  .dia-cab{display:flex;align-items:baseline;justify-content:center;gap:14px;flex-wrap:wrap;margin-bottom:6px;}
+  .dia-nombre{font-family:'Playfair Display',serif;font-weight:900;font-size:clamp(24px,3vw,32px);}
+  .to-evento{font-size:14px;color:var(--gray);text-decoration:underline dotted;text-underline-offset:4px;cursor:pointer;}
+  .dia-count{text-align:center;font-size:14px;color:var(--gray);margin-bottom:30px;}
+
+  /* ===== MESAS: la imagen de la mesa, tal cual, con "Ver mesa" debajo ===== */
+  .mesas-grid{display:flex;flex-wrap:wrap;gap:40px;justify-content:center;align-items:flex-start;}
+  .mesa-item{width:min(470px,100%);}
+  .mesa-img{display:block;width:100%;aspect-ratio:4/5;height:auto;border-radius:22px;background:#eaeef8;box-shadow:0 14px 40px rgba(0,45,116,.14);cursor:pointer;}
+  .mesa-img.cargando{animation:pulso 1.2s ease-in-out infinite;}
+  @keyframes pulso{0%,100%{opacity:.55;}50%{opacity:1;}}
+  .btn-ver{display:block;width:100%;margin-top:16px;padding:17px;border:none;border-radius:999px;background:var(--red);color:#fff;font-family:'Montserrat',sans-serif;font-size:17px;font-weight:800;letter-spacing:.02em;cursor:pointer;transition:.2s;box-shadow:0 10px 24px rgba(0,45,116,.28);}
+  .btn-ver:hover{background:#001f52;transform:translateY(-1px);}
+  .vacio{padding:30px;border:1px dashed #c8d0e4;border-radius:14px;text-align:center;color:var(--gray);font-size:15px;max-width:560px;margin:0 auto;}
+
+  /* ===== UNIT TABLE ABIERTA (se abre encima, centrada) ===== */
+  .mesa-modal{position:fixed;inset:0;z-index:150;background:rgba(10,20,50,.6);display:flex;justify-content:center;}
+  .mesa-modal[hidden]{display:none;}
+  .mesa-modal-box{width:100%;max-width:480px;height:100%;height:100dvh;overflow-y:auto;background:#fff;-webkit-overflow-scrolling:touch;box-shadow:0 0 60px rgba(0,0,0,.35);}
+  .mesa-modal-close{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:13px 10px;border:none;background:var(--red);color:#fff;font-family:'Montserrat',sans-serif;font-size:13px;font-weight:700;letter-spacing:.04em;cursor:pointer;}
+  .mesa-modal iframe{display:block;width:100%;height:780px;border:0;background:#fff;}
+
+  /* ===== POP-UP DEL EVENTO ===== */
+  .evento-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:18px;z-index:200;overflow-y:auto;}
+  .evento-overlay[hidden]{display:none;}
+  .evento-box{position:relative;background:#fff;border-radius:16px;width:100%;max-width:520px;padding:28px 26px 26px;box-shadow:0 20px 50px rgba(0,0,0,.4);margin:auto;}
+  .evento-box h2{font-family:'Playfair Display',serif;font-size:23px;font-weight:900;line-height:1.2;margin:0 28px 14px 0;}
+  .evento-box p{font-size:15px;font-weight:400;line-height:1.6;color:var(--dark);margin-bottom:12px;}
+  .evento-box img{display:block;width:100%;height:auto;border-radius:10px;}
+  .evento-cerrar{position:absolute;top:10px;right:12px;width:36px;height:36px;border:none;border-radius:50%;background:#f0f0f0;color:var(--dark);font-size:22px;line-height:1;cursor:pointer;}
+</style>
+<link rel="prefetch" href="unit-table.html">
+<!-- Meta Pixel Code (FLAMBAO) -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1641532077166499');
+fbq('track', 'PageView', {content_name: 'umusic'});
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1641532077166499&ev=PageView&noscript=1"/></noscript>
+<!-- End Meta Pixel Code -->
+</head>
+<body>
+
+<div class="sam-fav-banner">★ Samantha's Favourite ★</div>
+
+<div class="topbar">
+  <a href="https://flambao.com"><img src="https://i.ibb.co/zV4PnK1j/imagen-2026-06-04-175151913.png" alt="Flambao" /></a>
+</div>
+
+<div class="page">
+
+  <div class="hero">
+    <div>
+      <span class="rest-eyebrow">Mesa Flambao · Centro, Madrid</span>
+      <h1 class="rest-title">UMusic Piano Bar <em>Casa Chicote</em></h1>
+      <p class="rest-location">📍 UMusic Hotel · C. de la Paz, 11, Centro, 28012 Madrid</p>
+      <p class="rest-lead">Conoce a gente nueva en un piano bar con música en directo. Elige el día y siéntate en la mesa que más te guste.</p>
+    </div>
+    <div class="photos-row">
+      <img src="foto1.jpg" alt="UMusic Piano Bar Casa Chicote" />
+      <img src="foto2.jpg" alt="UMusic Piano Bar Casa Chicote" />
+    </div>
+  </div>
+
+  <h2 class="sel-titulo">¿Qué día te viene bien?</h2>
+  <p class="sel-sub">Elige un día y verás las mesas que hay ese día</p>
+  <div class="dias" id="dias"></div>
+
+  <div id="diaCab"></div>
+  <div class="mesas-grid" id="mesasGrid"></div>
+</div>
+
+<!-- ===== UNIT TABLE ABIERTA ===== -->
+<div class="mesa-modal" id="mesaModal" hidden>
+  <div class="mesa-modal-box" id="mesaBox">
+    <button class="mesa-modal-close" id="mesaCerrar" type="button">⌄&nbsp; Volver a las mesas</button>
+    <iframe id="mesaFrame" title="Tu mesa Flambao" allow="payment *; web-share *"></iframe>
+  </div>
+</div>
+
+<!-- ===== POP-UP DEL EVENTO ===== -->
+<div class="evento-overlay" id="eventoOverlay" hidden>
+  <div class="evento-box" role="dialog" aria-modal="true" aria-labelledby="eventoTitulo">
+    <button class="evento-cerrar" id="eventoCerrar" type="button" aria-label="Cerrar">×</button>
+    <h2 id="eventoTitulo"></h2>
+    <div id="eventoCuerpo"></div>
+  </div>
+</div>
+
+<!-- ===== EVENTOS DE META (FLAMBAO) ===== -->
+<script>
+(function () {
+  var PIXEL_ID = '1641532077166499';
+  var PRECIO = 3.99, MONEDA = 'EUR';
+  // Restaurante sacado de la URL: flambao.com/brickell/ -> "brickell"
+  var REST = (location.pathname.split('/').filter(Boolean)[0] || 'home');
+  var estado = { categoria: null, fecha: null, hora: null };
+
+  function track(evento, datos, estandar) {
+    if (typeof fbq !== 'function') return;
+    var params = Object.assign({ content_name: REST }, datos || {});
+    var opciones = { eventID: evento + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8) };
+    fbq(estandar === false ? 'trackCustom' : 'track', evento, params, opciones);
+    return opciones.eventID;
+  }
+  function reserva(extra) {
+    return Object.assign({ content_category: estado.categoria, fecha: estado.fecha, hora: estado.hora }, extra || {});
+  }
+
+  // 1) Usuario comprometido: 30 s con la página a la vista + 50 % de scroll (una vez por visita)
+  var SEG_MIN = 30, SCROLL_MIN = 50, seg = 0, scrollMax = 0;
+  var enviado = { engaged: false, scroll: false, tiempo: false };
+  function pctScroll() {
+    var d = document.documentElement, alto = Math.max(d.scrollHeight - window.innerHeight, 1);
+    return Math.min(100, Math.round((window.scrollY / alto) * 100));
+  }
+  function revisar() {
+    if (!enviado.scroll && scrollMax >= SCROLL_MIN) { enviado.scroll = true; track('Scroll_50', {}, false); }
+    if (!enviado.tiempo && seg >= SEG_MIN) { enviado.tiempo = true; track('Tiempo_30s', {}, false); }
+    if (!enviado.engaged && seg >= SEG_MIN && scrollMax >= SCROLL_MIN) {
+      enviado.engaged = true; track('EngagedUser', { segundos: seg, scroll: scrollMax }, false);
+    }
+  }
+  window.addEventListener('scroll', function () { scrollMax = Math.max(scrollMax, pctScroll()); revisar(); }, { passive: true });
+  setInterval(function () { if (document.visibilityState === 'visible') { seg++; revisar(); } }, 1000);
+
+  // 2) Vídeo de Samantha (id="samVideo") al 50 %
+  document.addEventListener('DOMContentLoaded', function () {
+    var v = document.getElementById('samVideo'); if (!v) return;
+    var hecho = false;
+    v.addEventListener('timeupdate', function () {
+      if (!hecho && v.duration && v.currentTime / v.duration >= 0.5) { hecho = true; track('Video_50', {}, false); }
+    });
+  });
+
+  // 3) Pasos de la reserva
+  window.flambaoTrack = {
+    categoria: function (cat) { estado.categoria = cat; track('ViewContent', { content_category: cat }); },
+    fecha: function (dia, hora, cat) {
+      if (cat) estado.categoria = cat;
+      estado.fecha = dia; estado.hora = hora;
+      track('AddToCart', reserva({ value: PRECIO, currency: MONEDA }));
+    },
+    confirmarAsiento: function () { track('InitiateCheckout', reserva({ value: PRECIO, currency: MONEDA })); },
+    lead: function (d) {
+      d = d || {};
+      if (typeof fbq === 'function') {
+        fbq('init', PIXEL_ID, {
+          em: (d.email || '').trim().toLowerCase(),
+          ph: (d.telefono || '').replace(/\D/g, ''),
+          fn: (d.nombre || '').trim().toLowerCase(),
+          ln: (d.apellidos || '').trim().toLowerCase()
+        });
+      }
+      track('Lead', reserva());
+    },
+    compra: function () { return track('Purchase', reserva({ value: PRECIO, currency: MONEDA })); },
+    compartir: function () { track('Compartir', reserva(), false); },
+    descargaApp: function () { track('Descarga_App', reserva(), false); }
+  };
+
+  // 4) Avisos que llegan desde la Unit Table (unit-table.html dentro del iframe)
+  window.addEventListener('message', function (e) {
+    if (e.origin !== location.origin || !e.data || e.data.flambao !== 'meta') return;
+    var r = e.data.reserva;   // la mesa nos dice qué categoría, día y hora tiene abiertos
+    if (r) { estado.categoria = r.categoria || estado.categoria; estado.fecha = r.fecha || estado.fecha; estado.hora = r.hora || estado.hora; }
+    var t = window.flambaoTrack;
+    switch (e.data.tipo) {
+      case 'confirmar': t.confirmarAsiento(); break;
+      case 'lead':      t.lead(e.data.datos); break;
+      case 'compra':    t.compra(); break;
+      case 'compartir': t.compartir(); break;
+      case 'descarga':  t.descargaApp(); break;
+    }
+  });
+})();
+</script>
+<!-- ===== FIN EVENTOS DE META ===== -->
+
+<script src="../mesas.js"></script>
+<script src="personas.js" charset="utf-8"></script>
+<script>
+  const RESTAURANTE_DISPLAY = 'UMusic Piano Bar Casa Chicote';
+  const RESTAURANTE_LOC = 'C. de la Paz, 11, Centro, 28012 Madrid';
+  // Mismos colores que en la Unit Table (los que salen en la imagen de la mesa)
+  const CATS = {
+    'conocer gente nueva': { c:'#2E9E5B', ink:'#fff' },
+    'abierto al amor':     { c:'#D62828', ink:'#fff' },
+    'negocios':            { c:'#2563C9', ink:'#fff' },
+    'nuevos comienzos':    { c:'#F2B705', ink:'#1d1d1b' }
+  };
+  const ORDEN_CAT = ['conocer gente nueva', 'nuevos comienzos', 'abierto al amor', 'negocios'];
+  const normaliza = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+  // ── Evento de la noche (UMusic) ──
+  const EVENTOS = {
+    'Música en Vivo': {
+      titulo: 'MÚSICA EN VIVO CON PIANISTA',
+      texto: [
+        'Dentro del hotel, te espera UMusic Piano Bar, un espacio que combina gastronomía, coctelería y música en vivo para hacer de tu estancia una experiencia aún más especial y exclusiva.',
+        'De día, se convierte en un restaurante íntimo donde la música acompaña cada plato y crea el ambiente perfecto para una comida relajada. Al caer la noche, el espacio se transforma en un piano bar, con actuaciones en directo, la mejor gastronomía y una cuidada propuesta de cócteles que invitan a disfrutar y compartir.',
+        '¿Y lo mejor de todo? — ¡Que puedes cantar con nuestros músicos! No importa si eres un profesional o solo quieres pasarlo bien: lo importante es divertirse y dejar que la música hable. Trae tus ganas de cantar, tus amigos y ¡prepárate para brillar en el escenario!'
+      ]
+    },
+    'Tutti Frutti Disco': { titulo: 'TUTTI FRUTTI DISCO', imagen: 'tutti-frutti.jpg' },
+    'Cara-oke':           { titulo: 'CARA-OKE', imagen: 'cara-oke.jpg' }
+  };
+  function abrirEvento(nombre){
+    const ev = EVENTOS[nombre]; if(!ev) return;
+    document.getElementById('eventoTitulo').textContent = ev.titulo;
+    const cuerpo = document.getElementById('eventoCuerpo');
+    cuerpo.innerHTML = '';
+    if(ev.imagen){ const im = document.createElement('img'); im.src = ev.imagen; im.alt = ev.titulo; cuerpo.appendChild(im); }
+    (ev.texto || []).forEach(t => { const p = document.createElement('p'); p.textContent = t; cuerpo.appendChild(p); });
+    document.getElementById('eventoOverlay').hidden = false;
+  }
+  function cerrarEvento(){ document.getElementById('eventoOverlay').hidden = true; }
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest && e.target.closest('.to-evento');
+    if(t){ e.preventDefault(); abrirEvento(t.dataset.evento); return; }
+    if(e.target.id === 'eventoOverlay' || (e.target.closest && e.target.closest('#eventoCerrar'))) cerrarEvento();
+  });
+
+  // ── Todas las mesas disponibles (salen solas de mesas.js) agrupadas por día ──
+  const P = window.MESAS_PROXIMAS || {};
+  const mesas = [];
+  Object.keys(P).forEach(cat => P[cat].forEach(m => mesas.push(Object.assign({ cat: cat }, m))));
+  mesas.sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora) || ORDEN_CAT.indexOf(normaliza(a.cat)) - ORDEN_CAT.indexOf(normaliza(b.cat)));
+  const dias = [];
+  mesas.forEach(m => {
+    let g = dias.find(d => d.fecha === m.fecha);
+    if(!g){ g = { fecha: m.fecha, dia: m.dia, evento: '', mesas: [] }; dias.push(g); }
+    if(m.evento && !g.evento) g.evento = m.evento;
+    g.mesas.push(m);
+  });
+
+  // ── Personas sentadas (de personas.js, las mismas que en la Unit Table) ──
+  const FOTOS = window.UM_FOTOS || {};
+  const MESAS_PERSONAS = window.UM_MESAS || [];
+  function sentadosDe(m){
+    const delaCat = MESAS_PERSONAS.filter(x => normaliza(x.categoria) === normaliza(m.cat));
+    const caja = delaCat.find(x => x.dia && x.dia === m.dia && (!x.hora || x.hora === m.hora)) || delaCat[0] || { sentados: [] };
+    return caja.sentados.filter(p => p.nombre).map(p => ({ nombre: p.nombre, foto: p.foto || FOTOS[normaliza(p.nombre)] || '' }));
+  }
+
+  // ── Dibuja la imagen de la mesa: la MISMA que se comparte desde la Unit Table ──
+  const LOGO_URL = 'https://i.ibb.co/zV4PnK1j/imagen-2026-06-04-175151913.png';
+  function cargarImagen(src, cors){
+    return new Promise((resolve) => {
+      const img = new Image();
+      if(cors) img.crossOrigin = 'anonymous';
+      const t = setTimeout(() => resolve(null), 5000);
+      img.onload = () => { clearTimeout(t); resolve(img); };
+      img.onerror = () => { clearTimeout(t); resolve(null); };
+      img.src = src;
+    });
+  }
+  let _recursos = null;
+  async function recursos(){
+    if(_recursos) return _recursos;
+    _recursos = (async () => {
+      if(document.fonts){
+        await Promise.all([
+          document.fonts.load('800 58px Montserrat'), document.fonts.load('700 26px Montserrat'), document.fonts.load('600 24px Montserrat'),
+          document.fonts.load('700 34px "Playfair Display"'), document.fonts.load('700 30px "Playfair Display"')
+        ]).catch(() => {});
+        await document.fonts.ready;
+      }
+      return { logo: await cargarImagen(LOGO_URL, true) };
+    })();
+    return _recursos;
+  }
+  const _cacheImg = new Map();
+  function imagenMesa(m){
+    const k = [m.cat, m.dia, m.hora].join('|');
+    if(!_cacheImg.has(k)) _cacheImg.set(k, dibujarMesa(m));
+    return _cacheImg.get(k);
+  }
+  async function dibujarMesa(m){
+    const { logo: logoImg } = await recursos();
+    const sent = sentadosDe(m).slice(0, 4).map(p => ({ etiqueta: p.nombre, libre: false, blur: true, src: p.foto }));
+    const libre = () => ({ etiqueta: 'Libre', libre: true });
+    while(sent.length < 4) sent.push(libre());
+    const arriba = [{ etiqueta: 'Tu asiento', pendiente: true, usuario: true }, sent[0], sent[1], sent[2]];
+    const abajo = [sent[3], libre(), libre(), libre()];
+    await Promise.all(arriba.concat(abajo).map(async a => { a.img = a.src ? await cargarImagen(a.src, false) : null; }));
+
+    const categoria = m.cat, dia = m.dia, hora = m.hora;
+    const W = 1080, H = 1350;
+    const canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    const col = CATS[normaliza(categoria)] || { c:'#002d74', ink:'#fff' };
+    const CAT = col.c, CAT_INK = col.ink;
+    const NAVY = '#002d74', INK = '#0f1a3a', GRIS = '#6B6B6B', MENTA = '#98FB98';
+    const SANS = 'Montserrat, sans-serif', SERIF = '"Playfair Display", serif';
+
+    const bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, '#f7f9ff'); bg.addColorStop(0.35, '#ffffff'); bg.addColorStop(1, '#f1f4fb');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+    const logoS = 100, logoX = W / 2 - logoS / 2, logoY = 56;
+    ctx.save();
+    ctx.shadowColor = 'rgba(19,40,107,.25)'; ctx.shadowBlur = 18; ctx.shadowOffsetY = 6;
+    ctx.fillStyle = '#1c3366';
+    ctx.beginPath(); ctx.roundRect(logoX, logoY, logoS, logoS, 24); ctx.fill();
+    ctx.restore();
+    if(logoImg){
+      ctx.save();
+      ctx.beginPath(); ctx.roundRect(logoX, logoY, logoS, logoS, 24); ctx.clip();
+      const esc2 = Math.max(logoS / logoImg.width, logoS / logoImg.height);
+      const lw = logoImg.width * esc2, lh = logoImg.height * esc2;
+      ctx.drawImage(logoImg, logoX + (logoS - lw) / 2, logoY + (logoS - lh) / 2, lw, lh);
+      ctx.restore();
+    }
+
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = INK; ctx.font = '800 56px ' + SANS;
+    ctx.fillText('Te han invitado a su mesa', W / 2, 255);
+    ctx.fillStyle = GRIS; ctx.font = '600 28px ' + SANS;
+    ctx.fillText('Mira quién está sentado y apúntate', W / 2, 308);
+
+    const cx0 = 60, cy0 = 345, cw = W - 120, ch = 812;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,45,116,.16)'; ctx.shadowBlur = 50; ctx.shadowOffsetY = 20;
+    ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.roundRect(cx0, cy0, cw, ch, 44); ctx.fill();
+    ctx.restore();
+    ctx.lineWidth = 5; ctx.strokeStyle = NAVY;
+    ctx.beginPath(); ctx.roundRect(cx0, cy0, cw, ch, 44); ctx.stroke();
+
+    const R = 66;
+    const innerL = cx0 + 30, colW = (cw - 60) / 4;
+    const xs = [0, 1, 2, 3].map(i => innerL + colW * (i + 0.5));
+    const headL = xs[0] - R;
+
+    const tagW = 62, tagX = xs[3] - tagW / 2, tagH = 175;
+    ctx.fillStyle = CAT;
+    ctx.beginPath();
+    ctx.moveTo(tagX, cy0); ctx.lineTo(tagX + tagW, cy0); ctx.lineTo(tagX + tagW, cy0 + tagH);
+    ctx.lineTo(tagX + tagW / 2, cy0 + tagH - 18); ctx.lineTo(tagX, cy0 + tagH); ctx.closePath(); ctx.fill();
+
+    ctx.textAlign = 'left';
+    ctx.font = '700 30px ' + SERIF;
+    const pw = ctx.measureText(categoria).width + 52, ph = 58, py = cy0 + 38;
+    ctx.fillStyle = CAT;
+    ctx.beginPath(); ctx.roundRect(headL, py, pw, ph, ph / 2); ctx.fill();
+    ctx.fillStyle = CAT_INK;
+    ctx.fillText(categoria, headL + 26, py + 39);
+
+    ctx.fillStyle = INK; ctx.font = '700 38px ' + SERIF;
+    ctx.fillText(RESTAURANTE_DISPLAY, headL, cy0 + 150);
+    if(RESTAURANTE_LOC){
+      ctx.fillStyle = GRIS; ctx.font = '600 23px ' + SANS;
+      let loc = RESTAURANTE_LOC;
+      const maxLoc = xs[3] - tagW / 2 - headL - 20;
+      while(ctx.measureText(loc).width > maxLoc && loc.length > 8) loc = loc.slice(0, -2);
+      if(loc !== RESTAURANTE_LOC) loc = loc.trim() + '…';
+      ctx.fillText(loc, headL, cy0 + 190);
+    }
+
+    const foto = (img, cx, cy, blur) => {
+      ctx.save();
+      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.clip();
+      const lado = Math.min(img.width, img.height);
+      const sx = (img.width - lado) / 2, sy = (img.height - lado) / 2;
+      if(blur){
+        const t = document.createElement('canvas'); t.width = t.height = 14;
+        t.getContext('2d').drawImage(img, sx, sy, lado, lado, 0, 0, 14, 14);
+        ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(t, cx - R - 8, cy - R - 8, R * 2 + 16, R * 2 + 16);
+      }else{
+        ctx.drawImage(img, sx, sy, lado, lado, cx - R, cy - R, R * 2, R * 2);
+      }
+      ctx.restore();
+    };
+    const asiento = (a, cx, cy) => {
+      ctx.textAlign = 'center';
+      if(a.libre){
+        ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fillStyle = MENTA; ctx.fill();
+        ctx.strokeStyle = NAVY; ctx.lineWidth = 5; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(cx - 20, cy); ctx.lineTo(cx + 20, cy); ctx.moveTo(cx, cy - 20); ctx.lineTo(cx, cy + 20); ctx.stroke();
+      }else if(a.pendiente){
+        ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fillStyle = '#e11d48'; ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = '800 22px ' + SANS; ctx.fillText('Confirmar', cx, cy + 8);
+      }else if(a.img){
+        foto(a.img, cx, cy, a.blur);
+      }else{
+        ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.fillStyle = NAVY; ctx.fill();
+        if(logoImg){
+          ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.clip(); ctx.globalAlpha = .45;
+          ctx.drawImage(logoImg, cx - R * 1.1, cy - R * 1.1, R * 2.2, R * 2.2); ctx.restore();
+        }
+      }
+      if(a.usuario){
+        ctx.beginPath(); ctx.arc(cx, cy, R + 3, 0, Math.PI * 2); ctx.lineWidth = 5; ctx.strokeStyle = NAVY; ctx.stroke();
+      }
+      ctx.fillStyle = a.usuario ? INK : GRIS; ctx.font = (a.usuario ? '800 ' : '700 ') + '23px ' + SANS;
+      ctx.fillText(a.etiqueta, cx, cy + R + 36);
+    };
+    const rowTop = cy0 + 300;
+    arriba.forEach((a, i) => asiento(a, xs[i], rowTop));
+
+    const bx = cx0 + 20, bw = cw - 40, bh = 96, by = rowTop + R + 80;
+    const gb = ctx.createLinearGradient(bx, 0, bx + bw, 0);
+    gb.addColorStop(0, '#002d74'); gb.addColorStop(1, '#1B5FAE');
+    ctx.fillStyle = gb;
+    ctx.beginPath(); ctx.roundRect(bx, by, bw, bh, bh / 2); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = '800 33px ' + SANS; ctx.textAlign = 'center';
+    ctx.fillText((dia || 'Por confirmar') + '  ·  ' + (hora ? (hora + ' h') : 'Por confirmar'), W / 2, by + bh / 2 + 12);
+
+    const rowBot = by + bh + 50 + R;
+    abajo.forEach((a, i) => asiento(a, xs[i], rowBot));
+
+    const bbx = W / 2 - 215, bby = 1195, bbw = 430, bbh = 88;
+    ctx.save();
+    ctx.shadowColor = 'rgba(0,45,116,.35)'; ctx.shadowBlur = 28; ctx.shadowOffsetY = 12;
+    ctx.fillStyle = NAVY;
+    ctx.beginPath(); ctx.roundRect(bbx, bby, bbw, bbh, bbh / 2); ctx.fill();
+    ctx.restore();
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#fff'; ctx.font = '800 36px ' + SANS;
+    ctx.fillText('Reserva tu sitio', W / 2, bby + bbh / 2 + 13);
+
+    ctx.fillStyle = GRIS; ctx.font = '700 26px ' + SANS;
+    ctx.fillText('flambao.com', W / 2, 1328);
+
+    return canvas.toDataURL('image/png');
+  }
+
+  // ── Pantalla: selector de día + mesas de ese día ──
+  const URL_PARAMS = new URLSearchParams(window.location.search);
+  const diasEl = document.getElementById('dias');
+  const cabEl = document.getElementById('diaCab');
+  const gridEl = document.getElementById('mesasGrid');
+  let diaActivo = null;
+
+  function partesDia(g){   // "Miércoles, 18 de noviembre" -> ["Miércoles", "18 de noviembre"]
+    const i = g.dia.indexOf(',');
+    return i === -1 ? ['', g.dia] : [g.dia.slice(0, i), g.dia.slice(i + 1).trim()];
+  }
+
+  function pintarDias(){
+    diasEl.innerHTML = '';
+    dias.forEach(g => {
+      const [sem, fecha] = partesDia(g);
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'dia-btn' + (g === diaActivo ? ' activo' : '');
+      b.innerHTML = '<small>' + esc(sem) + '</small><strong>' + esc(fecha) + '</strong>';
+      b.addEventListener('click', () => elegirDia(g));
+      diasEl.appendChild(b);
+    });
+  }
+
+  function elegirDia(g){
+    diaActivo = g;
+    pintarDias();
+    cabEl.innerHTML = '<div class="dia-cab"><span class="dia-nombre">' + esc(g.dia) + '</span>'
+      + (g.evento ? '<span class="to-evento" role="button" tabindex="0" data-evento="' + esc(g.evento) + '">' + esc(g.evento) + ' ⓘ</span>' : '')
+      + '</div><p class="dia-count">' + (g.mesas.length === 1 ? '1 mesa disponible este día' : g.mesas.length + ' mesas disponibles este día') + '</p>';
+    gridEl.innerHTML = '';
+    g.mesas.forEach(m => {
+      const item = document.createElement('div');
+      item.className = 'mesa-item';
+      const img = document.createElement('img');
+      img.className = 'mesa-img cargando'; img.alt = 'Mesa ' + m.cat + ' · ' + m.dia + ' · ' + m.hora + ' h';
+      img.width = 1080; img.height = 1350;
+      img.addEventListener('click', () => abrirMesa(m));
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'btn-ver'; btn.textContent = 'Ver mesa';
+      btn.addEventListener('click', () => abrirMesa(m));
+      item.appendChild(img); item.appendChild(btn);
+      gridEl.appendChild(item);
+      imagenMesa(m).then(url => { img.src = url; img.classList.remove('cargando'); });
+    });
+  }
+
+  if(!dias.length){
+    document.querySelector('.sel-titulo').hidden = true; document.querySelector('.sel-sub').hidden = true;
+    gridEl.innerHTML = '<div class="vacio">Ahora mismo no hay mesas abiertas. Vuelve pronto: abrimos nuevas mesas cada semana.</div>';
+  }else{
+    const pedido = (URL_PARAMS.get('fecha') || '').trim();   // ej. ?fecha=2026-11-19 abre directamente ese día
+    elegirDia(dias.find(d => d.fecha === pedido) || dias[0]);
+  }
+
+  // ── Unit Table: se abre al pulsar "Ver mesa" ──
+  const modal = document.getElementById('mesaModal');
+  const box = document.getElementById('mesaBox');
+  const frame = document.getElementById('mesaFrame');
+
+  function abrirMesa(m){
+    const q = new URLSearchParams();
+    q.set('embed', '1'); q.set('categoria', m.cat); q.set('dia', m.dia); q.set('hora', m.hora);
+    ['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(k => { const v = URL_PARAMS.get(k); if(v) q.set(k, v); });   // UTM: se pasan a la Unit Table
+    if(window.flambaoTrack){ flambaoTrack.categoria(m.cat); flambaoTrack.fecha(m.dia, m.hora, m.cat); }   // META
+    frame.setAttribute('src', 'unit-table.html?' + q.toString());
+    modal.hidden = false;
+    document.body.classList.add('modal-open');
+    box.scrollTop = 0;
+    setTimeout(enviarVisible, 450);
+  }
+  function cerrarMesa(){
+    modal.hidden = true;
+    document.body.classList.remove('modal-open');
+    frame.removeAttribute('src');
+  }
+  document.getElementById('mesaCerrar').addEventListener('click', cerrarMesa);
+  document.addEventListener('keydown', (e) => { if(e.key === 'Escape'){ if(!document.getElementById('eventoOverlay').hidden) cerrarEvento(); else if(!modal.hidden) cerrarMesa(); } });
+
+  // La Unit Table (iframe) nos dice cuánto mide, y nosotros le decimos qué trozo suyo se está viendo
+  function enviarVisible(){
+    if(modal.hidden || !frame.contentWindow) return;
+    const r = frame.getBoundingClientRect();
+    const top = Math.max(0, -r.top);
+    const bottom = Math.min(r.height, window.innerHeight - r.top);
+    frame.contentWindow.postMessage({ flambao: 'visible', top: Math.round(top), height: Math.max(0, Math.round(bottom - top)) }, location.origin);
+  }
+  let pendienteVisible = false;
+  function pedirVisible(){ if(pendienteVisible) return; pendienteVisible = true; requestAnimationFrame(() => { pendienteVisible = false; enviarVisible(); }); }
+  box.addEventListener('scroll', pedirVisible, {passive:true});
+  window.addEventListener('resize', pedirVisible);
+  frame.addEventListener('load', enviarVisible);
+  window.addEventListener('message', (e) => {
+    if(e.origin !== location.origin || !e.data) return;
+    if(e.data.flambao === 'cerrar-mesa') cerrarMesa();
+    if(e.data.flambao === 'altura' && e.data.h > 200){ frame.style.height = Math.ceil(e.data.h) + 'px'; pedirVisible(); }
+  });
+</script>
+
+</body>
+</html>

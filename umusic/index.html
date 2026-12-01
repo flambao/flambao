@@ -164,6 +164,17 @@
   /* Botón "Volver a ver el vídeo" (sale cuando acaba el vídeo) */
   .replay-btn{margin-bottom:6px;padding:8px 16px;border:1.5px solid rgba(255,255,255,.85);border-radius:999px;background:rgba(0,0,0,.45);color:#fff;font-family:'Montserrat',sans-serif;font-size:12px;font-weight:700;cursor:pointer;backdrop-filter:blur(4px);}
   .replay-btn:hover{background:rgba(0,0,0,.65);}
+
+  /* ===== UMUSIC: 2 botones (Flambao + Temática / Cenas Flambao) y luego el plan ===== */
+  .cat-grid.one{grid-template-columns:1fr;}
+  .ov-step{width:100%;display:flex;flex-direction:column;gap:8px;}
+  .ov-step[hidden]{display:none;}
+  .cat-grid.one .cat-btn{padding:clamp(10px,3.6vw,14px) 10px;}
+  .cat-btn[data-grupo="tematica"].grp-btn,.cat-btn[data-cat="Cena + Karaoke"]{background:#8B2FD1;color:#fff;}
+  .cat-btn[data-grupo="cenas"].grp-btn,.cat-btn[data-cat="Cenas Flambao"]{background:#3FA34D;color:#fff;}
+  .cat-btn[data-cat="Cena + DJ con pianista"]{background:#1B5FAE;color:#fff;}
+  .cat-btn[data-cat="Cena + Flamenco"]{background:#D62828;color:#fff;}
+  .ov-back{align-self:center;border:none;background:none;color:#fff;font-family:'Montserrat',sans-serif;font-size:13px;font-weight:700;cursor:pointer;text-decoration:underline;padding:4px;text-shadow:0 1px 4px rgba(0,0,0,.7);}
 </style>
 <link rel="prefetch" href="unit-table.html">
 <!-- Meta Pixel Code (FLAMBAO) -->
@@ -216,12 +227,22 @@ src="https://www.facebook.com/tr?id=1641532077166499&ev=PageView&noscript=1"/></
 
       <div class="cat-overlay" id="catOverlay">
         <button class="replay-btn" id="replayBtn" type="button">↻ Volver a ver el vídeo</button>
-        <p class="cat-hint">¿Qué tipo de mesa quieres?</p>
-        <div class="cat-grid" id="catGrid">
-          <button class="cat-btn" data-cat="Nuevos Comienzos">Nuevos<br>Comienzos</button>
-          <button class="cat-btn" data-cat="Conocer Gente Nueva">Conocer Gente<br>Nueva</button>
-          <button class="cat-btn" data-cat="Abierto al Amor">Abierto<br>al Amor</button>
-          <button class="cat-btn" data-cat="Negocios">Negocios</button>
+        <div class="ov-step" id="grupoStep">
+          <p class="cat-hint">¿Qué plan te apetece?</p>
+          <div class="cat-grid one" id="grupoGrid">
+            <button class="cat-btn grp-btn" type="button" data-grupo="tematica">Flambao + Temática</button>
+            <button class="cat-btn grp-btn" type="button" data-grupo="cenas">Cenas Flambao</button>
+          </div>
+        </div>
+        <div class="ov-step" id="planStep" hidden>
+          <p class="cat-hint">Elige tu plan</p>
+          <div class="cat-grid one" id="catGrid">
+            <button class="cat-btn" data-cat="Cena + Karaoke" data-grupo="tematica">Viernes<br>Cena + Karaoke</button>
+            <button class="cat-btn" data-cat="Cena + DJ con pianista" data-grupo="tematica">Jueves<br>Cena + DJ con pianista</button>
+            <button class="cat-btn" data-cat="Cena + Flamenco" data-grupo="tematica">Domingo<br>Cena + Flamenco</button>
+            <button class="cat-btn" data-cat="Cenas Flambao" data-grupo="cenas">Miércoles<br>Cenas Flambao</button>
+          </div>
+          <button class="ov-back" id="ovBack" type="button">← Volver</button>
         </div>
       </div>
 
@@ -240,7 +261,7 @@ src="https://www.facebook.com/tr?id=1641532077166499&ev=PageView&noscript=1"/></
     <button class="mesa-sheet-handle" id="mesaSheetClose" type="button" aria-label="Bajar la mesa y ver el vídeo">⌄&nbsp; Bajar y ver el vídeo</button>
     <iframe id="mesaFrame" title="Tu mesa Flambao" allow="payment *; web-share *"></iframe>
     <div class="sheet-switch" id="sheetSwitch">
-      <p class="ss-title">Cambiar de categoría</p>
+      <p class="ss-title">Cambiar de plan</p>
       <div class="ss-cats" id="ssCats"></div>
       <p class="ss-title">Cambiar de día</p>
       <div class="ss-days" id="ssDays"></div>
@@ -370,7 +391,7 @@ src="https://www.facebook.com/tr?id=1641532077166499&ev=PageView&noscript=1"/></
 </script>
 <!-- ===== FIN EVENTOS DE META ===== -->
 
-<script src="../mesas.js"></script>
+<script src="mesas-umusic.js"></script>
 <script>
   const RESTAURANTE = 'UMusic';
 
@@ -400,7 +421,15 @@ src="https://www.facebook.com/tr?id=1641532077166499&ev=PageView&noscript=1"/></
       ]
     },
     'Tutti Frutti Disco': { titulo: 'TUTTI FRUTTI DISCO', imagen: 'tutti-frutti.jpg' },
-    'Cara-oke':           { titulo: 'CARA-OKE', imagen: 'cara-oke.jpg' }
+    'Cara-oke':           { titulo: 'CENA + CARA-OKE', imagen: 'cara-oke.jpg', texto: [
+        'Viernes de 20:00 a 00:00 h: cena y cara-oke en directo.',
+        'MENÚ · 45 € en total',
+        'Aperitivo: salmón marinado en gin tonic.',
+        'Entrante a elegir: tortilla vaga con sobrasada y piparras · zanahorias a la llama con yogurt y dukkah.',
+        'Principal a elegir: arroz con emulsión de azafrán y almendritas · corvina con salsa de curry verde y verduritas asadas · solomillo de cerdo con salsa de setas y patatas fritas.',
+        'Postre a elegir: tarta de queso ahumado · fruta de temporada · café o infusión.',
+        'Pan y una bebida incluidos.'
+      ] }
   };
   function contenidoOpcion(opt){
     return '<div class="to-row"><span class="to-day">' + opt.day + '</span><span class="to-time">' + opt.time + '</span></div>'
@@ -491,6 +520,7 @@ src="https://www.facebook.com/tr?id=1641532077166499&ev=PageView&noscript=1"/></
   // Volver a ver el vídeo sin refrescar la página
   document.getElementById('replayBtn').addEventListener('click', () => {
     catOverlay.classList.remove('revealed');
+    if(typeof mostrarGrupos === 'function') mostrarGrupos();
     samVideo.classList.remove('blurred');
     soundHint.hidden = true;
     samVideo.currentTime = 0;
@@ -653,6 +683,17 @@ src="https://www.facebook.com/tr?id=1641532077166499&ev=PageView&noscript=1"/></
 
     if(scrollTo) bookingPanel.scrollIntoView({behavior:'smooth', block:'nearest'});
   }
+
+
+  // ── Pasos en el vídeo: 1) Flambao + Temática / Cenas Flambao  →  2) plan  →  3) día (debajo) → Unit Table ──
+  const grupoStep = document.getElementById('grupoStep');
+  const planStep = document.getElementById('planStep');
+  function mostrarGrupos(){ planStep.hidden = true; grupoStep.hidden = false; }
+  document.querySelectorAll('.grp-btn').forEach(g => g.addEventListener('click', () => {
+    catGrid.querySelectorAll('.cat-btn').forEach(b => { b.style.display = (b.dataset.grupo === g.dataset.grupo) ? '' : 'none'; });
+    grupoStep.hidden = true; planStep.hidden = false;
+  }));
+  document.getElementById('ovBack').addEventListener('click', mostrarGrupos);
 
   catGrid.querySelectorAll('.cat-btn').forEach(btn => {
     btn.addEventListener('click', () => { if(window.flambaoTrack) flambaoTrack.categoria(btn.dataset.cat); /* META */ selectCategory(btn.dataset.cat, true); });
