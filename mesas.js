@@ -33,8 +33,9 @@ window.MESAS_CONFIG = {
   onlyGirls: {
     patron: [],
     fechas: [
-      { fecha: '2026-11-20', hora: '20:30' },   // viernes 20 nov, cena
-      { fecha: '2026-11-21', hora: '20:30' }    // sábado 21 nov, cena
+      { fecha: '2026-12-03', hora: '20:30' },   // jueves 3 dic, cena
+      { fecha: '2026-12-04', hora: '20:30' },   // viernes 4 dic, cena
+      { fecha: '2026-12-05', hora: '20:30' }    // sábado 5 dic, cena
     ]
   },
 
