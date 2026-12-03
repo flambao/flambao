@@ -87,6 +87,7 @@
   .field label{display:block;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gray);margin-bottom:8px;}
   .field input{width:100%;padding:13px 14px;font-family:'Montserrat',sans-serif;font-size:16px;color:var(--dark);background:#fff;border:1px solid var(--border);border-radius:2px;outline:none;}
   .field input:focus{border-color:var(--blue-dark);}
+  .field select{width:100%;padding:13px 14px;font-family:'Montserrat',sans-serif;font-size:16px;color:var(--dark);background:#fff;border:1px solid var(--border);border-radius:2px;}
   .seat-success{display:none;text-align:center;padding:10px 0 4px;}
   .seat-success.visible{display:block;}
   .seat-success .title{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;margin-bottom:8px;color:var(--blue-dark);}
@@ -340,6 +341,14 @@
         <label for="seatEmail">Email</label>
         <input type="email" id="seatEmail" autocomplete="email" required />
       </div>
+      <div class="field" id="vinoField" hidden>
+        <label for="seatVino">¿Qué cata prefieres?</label>
+        <select id="seatVino">
+          <option value="">Elige una</option>
+          <option>Vino blanco</option>
+          <option>Vino tinto</option>
+        </select>
+      </div>
       <div class="field">
         <label class="check-label" for="seatAcepto">
           <input type="checkbox" id="seatAcepto" required />
@@ -517,6 +526,7 @@
   const params = new URLSearchParams(window.location.search);
   let nombreRaw = (params.get('nombre') || '').trim();
   const categoria = params.get('categoria') || 'Cenas Flambao';
+  const ES_CATA = categoria === 'Cata + Picoteo';
   const proximas = (window.MESAS_PROXIMAS && window.MESAS_PROXIMAS[categoria]) || [];
   const dia = params.get('dia') || (proximas[0] ? proximas[0].dia : '');
   const hora = params.get('hora') || (proximas[0] ? proximas[0].hora : '');
@@ -585,10 +595,11 @@
   // ── Color e info de cada categoría (para cambiar un color, toca solo el "color" de aquí) ──
   const CATEGORIAS = {
     'conocer gente nueva': { color:'#2E9E5B', texto:'Sin expectativas concretas: personas que no se conocen de antes se sientan juntas y la conversación fluye de forma natural. Es la categoría más popular y la mejor para empezar.' },
-    'cena + karaoke':         { color:'#8B2FD1', texto:'Viernes de 20:00 a 00:00 h: cena y cara-oke en UMusic Piano Bar Casa Chicote. El menú completo cuesta 45 €.' },
-    'cena + dj con pianista': { color:'#1B5FAE', texto:'Jueves: cena con música en directo, DJ y pianista en UMusic Piano Bar Casa Chicote.' },
-    'cena + flamenco':        { color:'#D62828', texto:'Domingo: cena con flamenco en UMusic Piano Bar Casa Chicote.' },
-    'cenas flambao':          { color:'#3FA34D', texto:'La cena Flambao de los miércoles en UMusic Piano Bar Casa Chicote: ocho asientos para conocer gente nueva.' },
+    'cena + karaoke':         { color:'#D9C6F2', ink:'#1d1d1b', dark:'#6B3FA0', texto:'Viernes de 20:00 a 00:00 h: cena y cara-oke en UMusic Piano Bar Casa Chicote. El menú completo cuesta 45 €.' },
+    'cena + dj con pianista': { color:'#C2DBF5', ink:'#1d1d1b', dark:'#2A5C94', texto:'Jueves: cena con música en directo, DJ y pianista en UMusic Piano Bar Casa Chicote. 2 copas por 15 €.' },
+    'cena + flamenco':        { color:'#F8C4C0', ink:'#1d1d1b', dark:'#A8433D', texto:'Domingo: cena con flamenco en UMusic Piano Bar Casa Chicote. 2 copas por 15 €.' },
+    'cata + picoteo':         { color:'#F5D5B8', ink:'#1d1d1b', dark:'#95592A', texto:'De 18:30 a 20:30 h: cata de vino a elegir (blanco o tinto) con picoteo y música en directo en UMusic Piano Bar Casa Chicote. 45 €.' },
+    'cenas flambao':          { color:'#C5E8CB', ink:'#1d1d1b', dark:'#2F7A45', texto:'La cena Flambao de los miércoles en UMusic Piano Bar Casa Chicote: ocho asientos para conocer gente nueva.' },
     'abierto al amor':     { color:'#D62828', texto:'Para quienes quieren abrirse al amor. Una mesa con la intención de conocer a alguien especial alrededor de una buena cena.' },
     'negocios':            { color:'#2563C9', texto:'Para hacer contactos profesionales. Networking cara a cara y alrededor de una mesa, mucho más natural que un evento de negocios.' },
     'nuevos comienzos':    { color:'#F2B705', ink:'#1d1d1b', dark:'#A67C00', texto:'Para empezar de cero: una nueva ciudad, una nueva etapa. Una mesa para encontrar gente con la que arrancar con buen pie.' },
@@ -659,6 +670,7 @@
 
   // El "+" de un asiento libre abre el formulario para sentarse
   document.getElementById('seatMesaCat').textContent = categoria;
+  document.getElementById('vinoField').hidden = !ES_CATA;
   document.getElementById('seatMesaWhen').textContent = '📅 ' + (dia || 'Por confirmar') + ' · 🕗 ' + (hora ? (hora + ' h') : 'Por confirmar');
  document.addEventListener('click', (e) => {
   if(e.target.closest('.invite-btn')){
@@ -864,7 +876,7 @@
   // ── Google Form (solo cuando ya ha pagado: sin pago no hay asiento) ──
   //    El Form no tiene campo de email: va en el campo del teléfono.
   async function enviarInscripcion(nombreCompleto, email, telefono, estado){   // estado: 'pendiente' (al pulsar Siguiente) o 'pagado' (cuando Stripe confirma)
-    const mesaInfo = categoria + (dia ? (', ' + dia + (hora ? (' ' + hora) : '')) : '') + ' · ' + (estado === 'pagado' ? 'PAGADO' : 'PENDIENTE DE PAGO');
+    const mesaInfo = categoria + (dia ? (', ' + dia + (hora ? (' ' + hora) : '')) : '') + ' · ' + (estado === 'pagado' ? 'PAGADO' : 'PENDIENTE DE PAGO') + (datosUsuario && datosUsuario.vino ? (' · ' + datosUsuario.vino) : '');
     if(!FORM_ID || !FORM_ENTRY_NOMBRE || !FORM_ENTRY_TELEFONO) return;
     const body = new URLSearchParams();
     if(FORM_ENTRY_APELLIDOS){
@@ -970,6 +982,8 @@
     document.getElementById('seatEmail').value = d.email || '';
     document.getElementById('seatTelefono').value = d.telefonoLocal || '';
     document.getElementById('seatAcepto').checked = !!d.acepto;
+    document.getElementById('vinoField').hidden = !ES_CATA;
+    document.getElementById('seatVino').value = (datosUsuario && datosUsuario.vino) || '';
     document.getElementById('seatError').textContent = '';
     elegirPrefijo(d.prefijoIso || 'ES');
     cerrarPrefijos();
@@ -989,11 +1003,13 @@
     if(!nom || !ape || !email){ err.textContent = 'Rellena nombre, apellidos y email.'; return; }
     const telOk = prefijoActual.cod === '34' ? /^[6-9]\d{8}$/.test(telLocal) : (telLocal.length >= 6 && telLocal.length <= 14);
     if(!telOk){ err.textContent = 'Revisa el teléfono: ' + (prefijoActual.cod === '34' ? 'en España tiene 9 cifras.' : 'no parece válido.'); return; }
+    const vino = ES_CATA ? document.getElementById('seatVino').value : '';
+    if(ES_CATA && !vino){ err.textContent = 'Elige cata de vino blanco o tinto.'; return; }
     if(!acepto){ err.textContent = 'Para continuar tienes que consentir los términos y condiciones.'; return; }
     datosUsuario = {
       nombre: nom, apellidos: ape, email: email,
       prefijoIso: prefijoActual.iso, telefonoLocal: telLocal, telefono: '+' + prefijoActual.cod + telLocal,
-      acepto: true
+      acepto: true, vino: vino
     };
     usuarioPagado = false;
     aplicarDatos();

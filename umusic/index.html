@@ -170,10 +170,11 @@
   .ov-step{width:100%;display:flex;flex-direction:column;gap:8px;}
   .ov-step[hidden]{display:none;}
   .cat-grid.one .cat-btn{padding:clamp(10px,3.6vw,14px) 10px;}
-  .cat-btn[data-grupo="tematica"].grp-btn,.cat-btn[data-cat="Cena + Karaoke"]{background:#8B2FD1;color:#fff;}
-  .cat-btn[data-grupo="cenas"].grp-btn,.cat-btn[data-cat="Cenas Flambao"]{background:#3FA34D;color:#fff;}
-  .cat-btn[data-cat="Cena + DJ con pianista"]{background:#1B5FAE;color:#fff;}
-  .cat-btn[data-cat="Cena + Flamenco"]{background:#D62828;color:#fff;}
+  .cat-btn[data-grupo="tematica"].grp-btn,.cat-btn[data-cat="Cena + Karaoke"]{background:#D9C6F2;color:#1d1d1b;}
+  .cat-btn[data-grupo="cenas"].grp-btn,.cat-btn[data-cat="Cenas Flambao"]{background:#C5E8CB;color:#1d1d1b;}
+  .cat-btn[data-cat="Cena + DJ con pianista"]{background:#C2DBF5;color:#1d1d1b;}
+  .cat-btn[data-cat="Cena + Flamenco"]{background:#F8C4C0;color:#1d1d1b;}
+  .cat-btn[data-cat="Cata + Picoteo"]{background:#F5D5B8;color:#1d1d1b;}
   .ov-back{align-self:center;border:none;background:none;color:#fff;font-family:'Montserrat',sans-serif;font-size:13px;font-weight:700;cursor:pointer;text-decoration:underline;padding:4px;text-shadow:0 1px 4px rgba(0,0,0,.7);}
 </style>
 <link rel="prefetch" href="unit-table.html">
@@ -240,6 +241,7 @@ src="https://www.facebook.com/tr?id=1641532077166499&ev=PageView&noscript=1"/></
             <button class="cat-btn" data-cat="Cena + Karaoke" data-grupo="tematica">Viernes<br>Cena + Karaoke</button>
             <button class="cat-btn" data-cat="Cena + DJ con pianista" data-grupo="tematica">Jueves<br>Cena + DJ con pianista</button>
             <button class="cat-btn" data-cat="Cena + Flamenco" data-grupo="tematica">Domingo<br>Cena + Flamenco</button>
+            <button class="cat-btn" data-cat="Cata + Picoteo" data-grupo="tematica">Viernes 15 enero<br>Cata + Picoteo</button>
             <button class="cat-btn" data-cat="Cenas Flambao" data-grupo="cenas">Miércoles<br>Cenas Flambao</button>
           </div>
           <button class="ov-back" id="ovBack" type="button">← Volver</button>
@@ -690,7 +692,7 @@ src="https://www.facebook.com/tr?id=1641532077166499&ev=PageView&noscript=1"/></
   const planStep = document.getElementById('planStep');
   function mostrarGrupos(){ planStep.hidden = true; grupoStep.hidden = false; }
   document.querySelectorAll('.grp-btn').forEach(g => g.addEventListener('click', () => {
-    catGrid.querySelectorAll('.cat-btn').forEach(b => { b.style.display = (b.dataset.grupo === g.dataset.grupo) ? '' : 'none'; });
+    catGrid.querySelectorAll('.cat-btn').forEach(b => { b.style.display = (b.dataset.grupo === g.dataset.grupo && TABLE_OPTIONS[b.dataset.cat]) ? '' : 'none'; });
     grupoStep.hidden = true; planStep.hidden = false;
   }));
   document.getElementById('ovBack').addEventListener('click', mostrarGrupos);
