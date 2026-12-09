@@ -607,35 +607,35 @@
   };
 
   const MESAS = [
-    { categoria: 'David Lloyd', dia: 'Jueves, 3 de diciembre', hora: '21:00', sentados: [
+    { categoria: 'David Lloyd', dia: 'Jueves, 10 de diciembre', hora: '21:00', sentados: [
         { nombre: '', anonimo: true, foto: '../fotos/personas/chica-fake.png' },
         { nombre: '', anonimo: true, foto: '../fotos/personas/chico-fake.png' },
     ]},
-    { categoria: 'David Lloyd', dia: 'Viernes, 4 de diciembre', hora: '21:00', sentados: [
+    { categoria: 'David Lloyd', dia: 'Viernes, 11 de diciembre', hora: '21:00', sentados: [
         { nombre: '', anonimo: true, foto: '../fotos/personas/chica-fake.png' },
         { nombre: '', anonimo: true, foto: '../fotos/personas/chico-fake.png' },
     ]},
-    { categoria: 'Go Fit', dia: 'Jueves, 3 de diciembre', hora: '21:00', sentados: [
+    { categoria: 'Go Fit', dia: 'Jueves, 10 de diciembre', hora: '21:00', sentados: [
         { nombre: '', anonimo: true, foto: '../fotos/personas/chica-fake.png' },
         { nombre: '', anonimo: true, foto: '../fotos/personas/chico-fake.png' },
     ]},
-    { categoria: 'Go Fit', dia: 'Viernes, 4 de diciembre', hora: '21:00', sentados: [
+    { categoria: 'Go Fit', dia: 'Viernes, 11 de diciembre', hora: '21:00', sentados: [
         { nombre: '', anonimo: true, foto: '../fotos/personas/chica-fake.png' },
         { nombre: '', anonimo: true, foto: '../fotos/personas/chico-fake.png' },
     ]},
-    { categoria: 'Forus Gym', dia: 'Jueves, 3 de diciembre', hora: '21:00', sentados: [
+    { categoria: 'Forus Gym', dia: 'Jueves, 10 de diciembre', hora: '21:00', sentados: [
         { nombre: '', anonimo: true, foto: '../fotos/personas/chica-fake.png' },
         { nombre: '', anonimo: true, foto: '../fotos/personas/chico-fake.png' },
     ]},
-    { categoria: 'Forus Gym', dia: 'Viernes, 4 de diciembre', hora: '21:00', sentados: [
+    { categoria: 'Forus Gym', dia: 'Viernes, 11 de diciembre', hora: '21:00', sentados: [
         { nombre: '', anonimo: true, foto: '../fotos/personas/chica-fake.png' },
         { nombre: '', anonimo: true, foto: '../fotos/personas/chico-fake.png' },
     ]},
-    { categoria: 'Viva Gym', dia: 'Jueves, 3 de diciembre', hora: '21:00', sentados: [
+    { categoria: 'Viva Gym', dia: 'Jueves, 10 de diciembre', hora: '21:00', sentados: [
         { nombre: '', anonimo: true, foto: '../fotos/personas/chica-fake.png' },
         { nombre: '', anonimo: true, foto: '../fotos/personas/chico-fake.png' },
     ]},
-    { categoria: 'Viva Gym', dia: 'Viernes, 4 de diciembre', hora: '21:00', sentados: [
+    { categoria: 'Viva Gym', dia: 'Viernes, 11 de diciembre', hora: '21:00', sentados: [
         { nombre: '', anonimo: true, foto: '../fotos/personas/chica-fake.png' },
         { nombre: '', anonimo: true, foto: '../fotos/personas/chico-fake.png' },
     ]},
@@ -653,7 +653,7 @@
   // ── Mesa que toca: la caja de MESAS que coincide con categoría + día/hora ──
   const normaliza = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
   const mesasDeCategoria = MESAS.filter(m => normaliza(m.categoria) === normaliza(gym || categoria));
-  const mesaActual = mesasDeCategoria.find(m => m.dia && m.dia === dia && (!m.hora || m.hora === hora)) || mesasDeCategoria[0] || { sentados: [] };
+  const mesaActual = mesasDeCategoria.find(m => m.dia && m.dia === dia && (!m.hora || m.hora === hora)) || mesasDeCategoria.find(m => m.dia && String(m.dia).split(',')[0] === String(dia).split(',')[0]) || mesasDeCategoria[0] || { sentados: [] };   // si el día exacto no está, la del mismo día de la semana
   const SENTADOS = mesaActual.sentados.filter(p => p.nombre || p.anonimo).map(p => ({ nombre: p.nombre || '', foto: p.foto || FOTOS[normaliza(p.nombre)] || '' })); // las casillas sin nombre quedan como asiento libre
 
   let primerNombre = nombreRaw ? nombreRaw.split(' ')[0] : '';

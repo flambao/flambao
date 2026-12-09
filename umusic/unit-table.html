@@ -206,6 +206,8 @@
   .form-error:empty{display:none;}
 
   /* ── Vista previa de la imagen que se comparte ── */
+  .entrada-preview{display:block;width:100%;max-height:58vh;object-fit:contain;border-radius:10px;margin:6px 0 12px;border:1px solid var(--border);background:#f7f9ff;}
+  .btn-action[hidden]{display:none;}
   .invite-preview{display:block;width:100%;max-height:230px;object-fit:contain;border-radius:10px;margin:6px 0 10px;border:1px solid var(--border);background:#f7f9ff;}
   .invite-preview[hidden]{display:none;}
 
@@ -280,6 +282,7 @@
       <a href="https://flambao.com/descargas" class="btn-action">Descarga Flambao</a>
       <button class="info-mini" id="downloadInfoBtn" type="button" aria-label="¿Por qué descargar Flambao?">i</button>
     </div>
+    <button class="btn-action" id="btnEntrada" type="button" style="grid-column:1/-1;" hidden>Ver mi entrada</button>
   </div>
 
 </div>
@@ -341,14 +344,6 @@
         <label for="seatEmail">Email</label>
         <input type="email" id="seatEmail" autocomplete="email" required />
       </div>
-      <div class="field" id="vinoField" hidden>
-        <label for="seatVino">¿Qué cata prefieres?</label>
-        <select id="seatVino">
-          <option value="">Elige una</option>
-          <option>Vino blanco</option>
-          <option>Vino tinto</option>
-        </select>
-      </div>
       <div class="field">
         <label class="check-label" for="seatAcepto">
           <input type="checkbox" id="seatAcepto" required />
@@ -390,6 +385,17 @@
   </div>
 </div>
 
+<!-- Entrada con QR y sello PAGADO -->
+<div class="modal" id="entradaModal" hidden>
+  <div class="modal-box blue" role="dialog" aria-modal="true" aria-labelledby="entradaTitle">
+    <h2 id="entradaTitle">Tu entrada</h2>
+    <p class="modal-note">Enséñala en el restaurante al llegar.</p>
+    <img id="entradaPreview" class="entrada-preview" alt="Tu entrada Flambao" />
+    <button class="modal-close" id="entradaGuardar" type="button">Guardar en fotos</button>
+    <button class="modal-link" type="button" data-close>Cerrar</button>
+  </div>
+</div>
+
 <div class="modal" id="graciasModal" hidden>
   <div class="modal-box blue" role="dialog" aria-modal="true" aria-labelledby="graciasTitle">
     <div class="gracias-emoji">🎉</div>
@@ -408,7 +414,7 @@
 
 <div class="modal" id="payModal" hidden>
   <div class="modal-box blue pay-box" role="dialog" aria-modal="true" aria-labelledby="payTitle">
-    <div class="pay-head"><h2 id="payTitle">Confirma tu mesa</h2><div class="pay-precio">3,99 €</div></div>
+    <div class="pay-head"><h2 id="payTitle">Confirma tu mesa</h2><div class="pay-precio" id="payPrecio">3,99 €</div></div>
     <p class="pay-resumen" id="payResumen"></p>
     <div class="pay-estado" id="payEstado">Cargando el pago…</div>
     <div id="payExpress"></div>
@@ -421,6 +427,7 @@
   </div>
 </div>
 
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
 <script src="mesas-umusic.js"></script>
 <script src="personas.js" charset="utf-8"></script>
 
@@ -429,7 +436,13 @@
 (function () {
   var DENTRO = !!(window.parent && window.parent !== window);   // dentro del pop-up de la landing
   var P = new URLSearchParams(location.search);
-  var PIXEL_ID = '1641532077166499', PRECIO = 3.99, MONEDA = 'EUR';
+  var PIXEL_ID = '1641532077166499', MONEDA = 'EUR';
+  // Precio del asiento según la mesa (UMusic). Debe coincidir con PRECIOS_ESPECIALES de functions/index.js; el cobro real lo fija el servidor.
+  var PRECIOS_MESA = { 'Cena + Karaoke': 45, 'Cena + DJ con pianista': 15, 'Cena + Flamenco': 15, 'Cata + Picoteo': 49 };
+  var PRECIO = PRECIOS_MESA[P.get('categoria') || ''] || 3.99;
+  window.PRECIO_TXT = (PRECIO % 1 ? PRECIO.toFixed(2).replace('.', ',') : String(PRECIO)) + ' €';
+  document.getElementById('payPrecio').textContent = window.PRECIO_TXT;
+  document.getElementById('paySubmit').textContent = 'Pagar ' + window.PRECIO_TXT;
   var REST = (location.pathname.split('/').filter(Boolean)[0] || 'home');
   var PROX = (window.MESAS_PROXIMAS && window.MESAS_PROXIMAS[P.get('categoria') || 'Cenas Flambao']) || [];
   var RESERVA = { categoria: P.get('categoria') || '', fecha: P.get('dia') || (PROX[0] ? PROX[0].dia : ''), hora: P.get('hora') || (PROX[0] ? PROX[0].hora : '') };
@@ -526,7 +539,6 @@
   const params = new URLSearchParams(window.location.search);
   let nombreRaw = (params.get('nombre') || '').trim();
   const categoria = params.get('categoria') || 'Cenas Flambao';
-  const ES_CATA = categoria === 'Cata + Picoteo';
   const proximas = (window.MESAS_PROXIMAS && window.MESAS_PROXIMAS[categoria]) || [];
   const dia = params.get('dia') || (proximas[0] ? proximas[0].dia : '');
   const hora = params.get('hora') || (proximas[0] ? proximas[0].hora : '');
@@ -596,9 +608,9 @@
   const CATEGORIAS = {
     'conocer gente nueva': { color:'#2E9E5B', texto:'Sin expectativas concretas: personas que no se conocen de antes se sientan juntas y la conversación fluye de forma natural. Es la categoría más popular y la mejor para empezar.' },
     'cena + karaoke':         { color:'#D9C6F2', ink:'#1d1d1b', dark:'#6B3FA0', texto:'Viernes de 20:00 a 00:00 h: cena y cara-oke en UMusic Piano Bar Casa Chicote. El menú completo cuesta 45 €.' },
-    'cena + dj con pianista': { color:'#C2DBF5', ink:'#1d1d1b', dark:'#2A5C94', texto:'Jueves: cena con música en directo, DJ y pianista en UMusic Piano Bar Casa Chicote. 2 copas por 15 €.' },
-    'cena + flamenco':        { color:'#F8C4C0', ink:'#1d1d1b', dark:'#A8433D', texto:'Domingo: cena con flamenco en UMusic Piano Bar Casa Chicote. 2 copas por 15 €.' },
-    'cata + picoteo':         { color:'#F5D5B8', ink:'#1d1d1b', dark:'#95592A', texto:'De 18:30 a 20:30 h: cata de vino a elegir (blanco o tinto) con picoteo y música en directo en UMusic Piano Bar Casa Chicote. 45 €.' },
+    'cena + dj con pianista': { color:'#C2DBF5', ink:'#1d1d1b', dark:'#2A5C94', texto:'Jueves: cena con música en directo, DJ y pianista en UMusic Piano Bar Casa Chicote. 2 soft drinks o 1 copa por 15 €.' },
+    'cena + flamenco':        { color:'#F8C4C0', ink:'#1d1d1b', dark:'#A8433D', texto:'Domingo: cena con flamenco en UMusic Piano Bar Casa Chicote. 2 soft drinks o 1 copa por 15 €.' },
+    'cata + picoteo':         { color:'#F5D5B8', ink:'#1d1d1b', dark:'#95592A', texto:'De 18:30 a 20:30 h: cata de vino blanco y vino tinto con picoteo y música en directo en UMusic Piano Bar Casa Chicote. 49 €.' },
     'cenas flambao':          { color:'#C5E8CB', ink:'#1d1d1b', dark:'#2F7A45', texto:'La cena Flambao de los miércoles en UMusic Piano Bar Casa Chicote: ocho asientos para conocer gente nueva.' },
     'abierto al amor':     { color:'#D62828', texto:'Para quienes quieren abrirse al amor. Una mesa con la intención de conocer a alguien especial alrededor de una buena cena.' },
     'negocios':            { color:'#2563C9', texto:'Para hacer contactos profesionales. Networking cara a cara y alrededor de una mesa, mucho más natural que un evento de negocios.' },
@@ -664,13 +676,12 @@
   const profileModal = document.getElementById('profileModal');
   const chatModal = document.getElementById('chatModal');
   document.getElementById('chatBtn').addEventListener('click', () => { chatModal.hidden = false; });
-  [inviteModal, downloadModal, seatModal, profileModal, chatModal, document.getElementById('graciasModal')].forEach(m => m.addEventListener('click', (e) => {
+  [inviteModal, downloadModal, seatModal, profileModal, chatModal, document.getElementById('graciasModal'), document.getElementById('entradaModal')].forEach(m => m.addEventListener('click', (e) => {
     if(e.target === m || e.target.closest('[data-close]')) m.hidden = true;
   }));
 
   // El "+" de un asiento libre abre el formulario para sentarse
   document.getElementById('seatMesaCat').textContent = categoria;
-  document.getElementById('vinoField').hidden = !ES_CATA;
   document.getElementById('seatMesaWhen').textContent = '📅 ' + (dia || 'Por confirmar') + ' · 🕗 ' + (hora ? (hora + ' h') : 'Por confirmar');
  document.addEventListener('click', (e) => {
   if(e.target.closest('.invite-btn')){
@@ -876,7 +887,7 @@
   // ── Google Form (solo cuando ya ha pagado: sin pago no hay asiento) ──
   //    El Form no tiene campo de email: va en el campo del teléfono.
   async function enviarInscripcion(nombreCompleto, email, telefono, estado){   // estado: 'pendiente' (al pulsar Siguiente) o 'pagado' (cuando Stripe confirma)
-    const mesaInfo = categoria + (dia ? (', ' + dia + (hora ? (' ' + hora) : '')) : '') + ' · ' + (estado === 'pagado' ? 'PAGADO' : 'PENDIENTE DE PAGO') + (datosUsuario && datosUsuario.vino ? (' · ' + datosUsuario.vino) : '');
+    const mesaInfo = categoria + (dia ? (', ' + dia + (hora ? (' ' + hora) : '')) : '') + ' · ' + (estado === 'pagado' ? 'PAGADO' : 'PENDIENTE DE PAGO');
     if(!FORM_ID || !FORM_ENTRY_NOMBRE || !FORM_ENTRY_TELEFONO) return;
     const body = new URLSearchParams();
     if(FORM_ENTRY_APELLIDOS){
@@ -982,8 +993,6 @@
     document.getElementById('seatEmail').value = d.email || '';
     document.getElementById('seatTelefono').value = d.telefonoLocal || '';
     document.getElementById('seatAcepto').checked = !!d.acepto;
-    document.getElementById('vinoField').hidden = !ES_CATA;
-    document.getElementById('seatVino').value = (datosUsuario && datosUsuario.vino) || '';
     document.getElementById('seatError').textContent = '';
     elegirPrefijo(d.prefijoIso || 'ES');
     cerrarPrefijos();
@@ -1003,13 +1012,11 @@
     if(!nom || !ape || !email){ err.textContent = 'Rellena nombre, apellidos y email.'; return; }
     const telOk = prefijoActual.cod === '34' ? /^[6-9]\d{8}$/.test(telLocal) : (telLocal.length >= 6 && telLocal.length <= 14);
     if(!telOk){ err.textContent = 'Revisa el teléfono: ' + (prefijoActual.cod === '34' ? 'en España tiene 9 cifras.' : 'no parece válido.'); return; }
-    const vino = ES_CATA ? document.getElementById('seatVino').value : '';
-    if(ES_CATA && !vino){ err.textContent = 'Elige cata de vino blanco o tinto.'; return; }
     if(!acepto){ err.textContent = 'Para continuar tienes que consentir los términos y condiciones.'; return; }
     datosUsuario = {
       nombre: nom, apellidos: ape, email: email,
       prefijoIso: prefijoActual.iso, telefonoLocal: telLocal, telefono: '+' + prefijoActual.cod + telLocal,
-      acepto: true, vino: vino
+      acepto: true
     };
     usuarioPagado = false;
     aplicarDatos();
@@ -1472,6 +1479,126 @@ document.getElementById('btnShare').addEventListener('click', async function(){
       if(dt < 4000) requestAnimationFrame(frame); else ctx.clearRect(0, 0, W, H);
     })();
   }
+  async function buildEntradaImage(){
+    if(document.fonts){
+      await Promise.all([
+        document.fonts.load('800 46px Montserrat'),
+        document.fonts.load('700 28px Montserrat'),
+        document.fonts.load('700 30px "Playfair Display"'),
+        document.fonts.load('700 46px "Playfair Display"')
+      ]).catch(() => {});
+      await document.fonts.ready;
+    }
+    const [logoImg, mesaBlob] = await Promise.all([cargarImagen(LOGO_URL, true), buildInviteImage()]);
+    const mesaUrl = URL.createObjectURL(mesaBlob);
+    const mesaImg = await cargarImagen(mesaUrl, false);
+    URL.revokeObjectURL(mesaUrl);
+
+    const W = 1080, H = 1920;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const ctx = c.getContext('2d');
+    const css = getComputedStyle(document.documentElement);
+    const CAT = (css.getPropertyValue('--cat') || '#002d74').trim() || '#002d74';
+    const CAT_INK = (css.getPropertyValue('--cat-ink') || '#fff').trim() || '#fff';
+    const SANS = 'Montserrat, sans-serif', SERIF = '"Playfair Display", serif';
+
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, '#002d74'); g.addColorStop(1, '#1B5FAE');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+    if(logoImg){
+      ctx.save(); ctx.beginPath(); ctx.roundRect(W / 2 - 50, 50, 100, 100, 24); ctx.clip();
+      const e = Math.max(100 / logoImg.width, 100 / logoImg.height);
+      ctx.drawImage(logoImg, W / 2 - (logoImg.width * e) / 2, 100 - (logoImg.height * e) / 2, logoImg.width * e, logoImg.height * e);
+      ctx.restore();
+    }
+    ctx.textAlign = 'center'; ctx.fillStyle = '#fff';
+    ctx.font = '800 46px ' + SANS; ctx.fillText('TU ENTRADA', W / 2, 225);
+
+    ctx.font = '700 30px ' + SERIF;
+    const pw = ctx.measureText(categoria).width + 56;
+    ctx.fillStyle = CAT; ctx.beginPath(); ctx.roundRect(W / 2 - pw / 2, 255, pw, 58, 29); ctx.fill();
+    ctx.fillStyle = CAT_INK; ctx.fillText(categoria, W / 2, 295);
+
+    ctx.fillStyle = '#fff'; ctx.font = '700 46px ' + SERIF; ctx.fillText(RESTAURANTE_DISPLAY, W / 2, 380);
+    ctx.font = '600 24px ' + SANS; ctx.globalAlpha = .85;
+    let loc = RESTAURANTE_LOC;
+    while(ctx.measureText(loc).width > W - 120 && loc.length > 8) loc = loc.slice(0, -2);
+    ctx.fillText(loc, W / 2, 425); ctx.globalAlpha = 1;
+    ctx.font = '800 40px ' + SANS;
+    ctx.fillText((dia || 'Por confirmar') + '  ·  ' + (hora ? (hora + ' h') : ''), W / 2, 500);
+    ctx.font = '600 32px ' + SANS; ctx.fillText(nombreRaw, W / 2, 555);
+
+    if(mesaImg){
+      const sx = 60, sy = 345, sw = 960, sh = 812, dw = 840, dh = Math.round(dw * sh / sw), dx = (W - dw) / 2, dy = 600;
+      ctx.drawImage(mesaImg, sx, sy, sw, sh, dx, dy, dw, dh);
+    }
+
+    // Sello PAGADO (para enseñarlo en el restaurante)
+    ctx.font = '800 38px ' + SANS;
+    const sello = '\u2713 PAGADO  \u00B7  ' + (window.PRECIO_TXT || '');
+    const sw2 = ctx.measureText(sello).width + 90;
+    ctx.fillStyle = '#2E9E5B'; ctx.beginPath(); ctx.roundRect(W / 2 - sw2 / 2, 1322, sw2, 64, 32); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText(sello, W / 2, 1366);
+
+    const base = new URL(location.href); base.search = ''; base.hash = '';
+    const qp = new URLSearchParams({ entrada: '1', pagado: '1', categoria: categoria, dia: dia || '', hora: hora || '', nombre: nombreRaw });
+    const qr = qrcode(0, 'M'); qr.addData(base.toString() + '?' + qp.toString()); qr.make();
+    const n = qr.getModuleCount(), cel = Math.floor(340 / n), tam = cel * n;
+    const cardY = 1410, cardH = tam + 60;
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(W / 2 - (tam + 60) / 2, cardY, tam + 60, cardH, 28); ctx.fill();
+    ctx.fillStyle = '#000';
+    for(let i = 0; i < n; i++) for(let j = 0; j < n; j++) if(qr.isDark(i, j)) ctx.fillRect(W / 2 - tam / 2 + j * cel, cardY + 30 + i * cel, cel, cel);
+
+    ctx.fillStyle = '#fff'; ctx.font = '700 28px ' + SANS;
+    ctx.fillText('Enseña este código al llegar', W / 2, cardY + cardH + 55);
+    ctx.font = '600 24px ' + SANS; ctx.globalAlpha = .8; ctx.fillText('flambao.com', W / 2, cardY + cardH + 95);
+    ctx.globalAlpha = 1;
+    return new Promise(res => c.toBlob(res, 'image/png'));
+  }
+
+  let entradaBlob = null, entradaLuegoGracias = false;
+  async function abrirEntrada(trasPago){
+    entradaLuegoGracias = !!trasPago;
+    try{
+      entradaBlob = await buildEntradaImage();
+      const prev = document.getElementById('entradaPreview');
+      if(prev.dataset.url) URL.revokeObjectURL(prev.dataset.url);
+      prev.dataset.url = URL.createObjectURL(entradaBlob);
+      prev.src = prev.dataset.url;
+      document.getElementById('entradaTitle').textContent = trasPago ? '¡Pago confirmado!' : 'Tu entrada';
+      document.getElementById('entradaModal').hidden = false;
+      if(trasPago) lanzarConfeti();
+    }catch(err){
+      if(trasPago) mostrarGracias(); else alert('No se ha podido crear la entrada. Inténtalo de nuevo.');
+    }
+  }
+  document.getElementById('btnEntrada').addEventListener('click', async function(){
+    const btn = this, txt = btn.textContent;
+    btn.classList.add('loading'); btn.textContent = 'Preparando…';
+    await abrirEntrada(false);
+    btn.classList.remove('loading'); btn.textContent = txt;
+  });
+  document.getElementById('entradaGuardar').addEventListener('click', async () => {
+    if(!entradaBlob) return;
+    const file = new File([entradaBlob], 'entrada-flambao.png', { type: 'image/png' });
+    if(navigator.canShare && navigator.canShare({ files: [file] })){
+      try{ await navigator.share({ files: [file], title: 'Mi entrada Flambao' }); return; }
+      catch(e){ if(e && e.name === 'AbortError') return; }
+    }
+    const a = document.createElement('a'); a.href = URL.createObjectURL(entradaBlob); a.download = 'entrada-flambao.png'; a.click();
+  });
+  // al cerrar la entrada (justo tras pagar) sale el aviso de gracias con "Cargar mi foto"
+  (function(){
+    const em = document.getElementById('entradaModal');
+    em.addEventListener('click', (e) => {
+      if((e.target === em || e.target.closest('[data-close]')) && entradaLuegoGracias){
+        entradaLuegoGracias = false;
+        setTimeout(() => { document.getElementById('graciasModal').hidden = false; }, 200);
+      }
+    });
+  })();
+
   function mostrarGracias(){
     document.getElementById('graciasModal').hidden = false;
     lanzarConfeti();
@@ -1503,12 +1630,14 @@ document.getElementById('btnShare').addEventListener('click', async function(){
       seatUser.classList.remove('pago-pendiente');
       badge.hidden = true;
       if(line2) line2.textContent = 'Asiento confirmado. Te escribiremos pronto.';
+      const be = document.getElementById('btnEntrada'); if(be) be.hidden = false;
       pintarCabecera();
     }
     function setPendiente(){
       seatUser.classList.add('pago-pendiente');
+      const be = document.getElementById('btnEntrada'); if(be) be.hidden = true;
       badge.hidden = false;
-      if(line2) line2.textContent = 'Confirma tu asiento por 3,99 €';
+      if(line2) line2.textContent = 'Confirma tu asiento por ' + window.PRECIO_TXT;
       pintarCabecera();
     }
     // Pago completado: ahora sí hay asiento (y se quita una foto de ejemplo)
@@ -1523,7 +1652,7 @@ document.getElementById('btnShare').addEventListener('click', async function(){
         if(datosUsuario) enviarInscripcion(nombreRaw, datosUsuario.email, datosUsuario.telefono, 'pagado');
         cargarFotos();
         prepararImagenInvitacion();
-        mostrarGracias();
+        abrirEntrada(true);   // al pagar sale la entrada con el QR y el sello PAGADO
       }
     }
 
@@ -1643,7 +1772,7 @@ document.getElementById('btnShare').addEventListener('click', async function(){
       if(error){
         payError.textContent = error.message || 'El pago no se ha podido completar.';
         paySubmit.disabled = false;
-        paySubmit.textContent = 'Pagar 3,99 €';
+        paySubmit.textContent = 'Pagar ' + window.PRECIO_TXT;
         return;
       }
       if(paymentIntent && (paymentIntent.status === 'succeeded' || paymentIntent.status === 'processing')){
@@ -1652,7 +1781,7 @@ document.getElementById('btnShare').addEventListener('click', async function(){
       }else{
         payError.textContent = 'El pago no se ha completado. Inténtalo de nuevo.';
         paySubmit.disabled = false;
-        paySubmit.textContent = 'Pagar 3,99 €';
+        paySubmit.textContent = 'Pagar ' + window.PRECIO_TXT;
       }
     });
 

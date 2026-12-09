@@ -10,13 +10,13 @@
 window.MESAS_UMUSIC = {
   desde: '2026-11-30',     // las mesas arrancan la semana que viene (lunes 30 nov); antes de esa fecha no se ofrece ninguna
   cuantas: 2,              // cuántas fechas se enseñan por plan (esta semana y la siguiente)
-  cierreHoras: 24,         // una mesa deja de ofrecerse X horas antes de empezar
+  cierreHoras: -2,         // la mesa se sigue ofreciendo hasta 2 h DESPUÉS de empezar (negativo = después · 24 = se cierra 24 h antes · 0 = hasta que empiece)
 
   planes: {
     'Cena + Karaoke':         { dow: 5, hora: '20:00', nota: 'De 20:00 a 00:00 h · Menú 45 €', evento: 'Cara-oke' },   // viernes
-    'Cena + DJ con pianista': { dow: 4, hora: '20:00', nota: '2 copas por 15 €', evento: 'Música en Vivo' },                                         // jueves
-    'Cena + Flamenco':        { dow: 0, hora: '20:00', nota: '2 copas por 15 €', excluir: ['2026-12-13'] },                                                                   // domingo
-    'Cata + Picoteo':         { fechas: ['2027-01-15'], hora: '18:30', nota: 'De 18:30 a 20:30 h · Vino blanco o tinto · Música en directo · 45 €' },   // cata
+    'Cena + DJ con pianista': { dow: 4, hora: '20:00', nota: '2 soft drinks o 1 copa · 15 €', evento: 'Música en Vivo' },                                         // jueves
+    'Cena + Flamenco':        { dow: 0, hora: '20:00', nota: '2 soft drinks o 1 copa · 15 €', excluir: ['2026-12-13'] },                                                                   // domingo
+    'Cata + Picoteo':         { fechas: ['2027-01-15'], hora: '18:30', nota: 'De 18:30 a 20:30 h · Vino blanco y tinto · Música en directo · 49 €' },   // cata
     'Cenas Flambao':          { dow: 3, hora: '20:00' }                                                                    // miércoles
   }
 };
@@ -37,7 +37,7 @@ window.MESAS_UMUSIC = {
   var hoy = Math.floor(ahora / 86400000);
   var d0 = C.desde.split('-');
   var desde = Math.floor(Date.UTC(+d0[0], +d0[1] - 1, +d0[2]) / 86400000);
-  var inicio = Math.max(hoy, desde);
+  var inicio = Math.max(hoy - 1, desde);   // un día antes, por si una mesa de anoche aún está dentro de su margen
   var res = {};
   Object.keys(C.planes).forEach(function (plan) {
     var P = C.planes[plan], h = P.hora.split(':');

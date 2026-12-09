@@ -10,7 +10,7 @@
 window.MESAS_CONFIG = {
   desde: '2026-11-23',     // primera fecha desde la que arrancan las mesas (antes de esa fecha no se ofrece ninguna)
   cuantas: 2,              // cuántas fechas próximas se enseñan por categoría (2 = esta semana y la siguiente)
-  cierreHoras: 24,         // una mesa deja de ofrecerse X horas antes de empezar (0 = hasta que empiece)
+  cierreHoras: -2,         // la mesa se sigue ofreciendo hasta 2 h DESPUÉS de empezar (negativo = después · 24 = se cierra 24 h antes · 0 = hasta que empiece)
 
   patron: {
     'Nuevos Comienzos':    [{ dow: 4, hora: '20:00' }],   // jueves cena
@@ -70,7 +70,7 @@ window.MESAS_CONFIG = {
   var hoy = Math.floor(ahora / 86400000);
   var d0 = C.desde.split('-');
   var desde = Math.floor(Date.UTC(+d0[0], +d0[1] - 1, +d0[2]) / 86400000);
-  var inicio = Math.max(hoy, desde);
+  var inicio = Math.max(hoy - 1, desde);   // un día antes, por si una mesa de anoche aún está dentro de su margen
   var res = {};
 
   Object.keys(C.patron).forEach(function (cat) {
