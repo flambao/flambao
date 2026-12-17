@@ -19,6 +19,13 @@ window.MESAS_CONFIG = {
     'Negocios':            [{ dow: 4, hora: '14:00' }]    // jueves comida
   },
 
+  // ONLY GIRLS y ONLY BOYS: días sueltos. Cuando pasen estos, pon aquí los siguientes.
+  soloEn: ['brickell', 'pabblo', 'delphina', 'castizo', 'foster'],
+  soloFechas: {
+    'Only Girls': [{ fecha: '2026-12-19', hora: '20:30' }, { fecha: '2026-12-23', hora: '20:30' }],   // sábado 19 y miércoles 23
+    'Only Boys':  [{ fecha: '2026-12-19', hora: '20:30' }, { fecha: '2026-12-23', hora: '20:30' }]
+  },
+
   // Eventos fijos de un restaurante (UMusic): salen en gris pequeñito debajo del día y se pueden pulsar para ver la info.
   // dias: 3 miércoles · 4 jueves · 5 viernes. Solo las mesas de tarde/noche (desde 'desdeHora'), no la de la comida.
   eventosPorRestaurante: {
@@ -64,7 +71,7 @@ window.MESAS_CONFIG = {
     return Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5]);
   }
 
-  var REST = ((window.location && location.pathname) || '').split('/').filter(Boolean)[0] || '';
+  var REST = window.MESAS_REST || ((window.location && location.pathname) || '').split('/').filter(Boolean)[0] || '';
   REST = REST.toLowerCase();
   var ahora = ahoraMadrid();
   var hoy = Math.floor(ahora / 86400000);
@@ -93,6 +100,19 @@ window.MESAS_CONFIG = {
         res[cat].push(item);
       });
     }
+  });
+
+  // Only Girls / Only Boys
+  if ((C.soloEn || []).indexOf(REST) !== -1) Object.keys(C.soloFechas || {}).forEach(function (cat) {
+    var lista = [];
+    C.soloFechas[cat].forEach(function (x) {
+      var f = x.fecha.split('-'), h = x.hora.split(':');
+      var dMs = Date.UTC(+f[0], +f[1] - 1, +f[2]);
+      if ((dMs + (+h[0]) * 3600000 + (+h[1]) * 60000 - ahora) / 3600000 < C.cierreHoras) return;
+      var fd = new Date(dMs);
+      lista.push({ dia: DIAS[fd.getUTCDay()] + ', ' + fd.getUTCDate() + ' de ' + MESES[fd.getUTCMonth()], hora: x.hora, fecha: x.fecha });
+    });
+    if (lista.length) res[cat] = lista;
   });
 
   window.MESAS_PROXIMAS = res;

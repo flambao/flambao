@@ -1520,6 +1520,16 @@ document.getElementById('btnShare').addEventListener('click', async function(){
     badge.textContent = 'Confirmar';
     avatarUser.appendChild(badge);
 
+    // Guarda el asiento a 0 € en Firebase para que lo vean los demás (no duplica a quien ya está)
+    function guardarAsiento(){
+      if(!datosUsuario || !dia || !hora) return;
+      fetch(FOTOS_API + '/apuntarGratis', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
+        body: JSON.stringify({ restaurante: RESTAURANTE, categoria: categoria, dia: dia, hora: hora, nombre: nombreRaw,
+          email: datosUsuario.email, telefono: datosUsuario.telefono || '', whatsapp: datosUsuario.acepto ? 'si' : 'no' })
+      }).catch(err => console.log('[Flambao] No se pudo guardar el asiento:', err));
+    }
+
     function setPagado(){
       seatUser.classList.remove('pago-pendiente');
       badge.hidden = true;
@@ -1543,6 +1553,7 @@ document.getElementById('btnShare').addEventListener('click', async function(){
       document.getElementById('encuestaBloque').hidden = true;
       document.getElementById('promoLinea').hidden = true;
       if(eraNuevo){
+        guardarAsiento();
         renderOtros();
         if(datosUsuario) enviarInscripcion(nombreRaw, datosUsuario.email, datosUsuario.telefono, 'gratis');
         cargarFotos();
@@ -1551,7 +1562,8 @@ document.getElementById('btnShare').addEventListener('click', async function(){
       }
     }
 
-    if(usuarioPagado) setPagado(); else setPendiente();
+    if(usuarioPagado){ setPagado(); guardarAsiento(); }   // quien ya se sentó antes en este móvil queda guardado
+    else setPendiente();
 
     window.sentarGratis = marcarPagado;
     // Botón "Confirmar": si ya tenemos sus datos se sienta; si no, primero el formulario

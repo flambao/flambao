@@ -391,6 +391,9 @@ src="https://www.facebook.com/tr?id=1641532077166499&ev=PageView&noscript=1"/></
     grid.classList.add('one');
   }
 
+  // Sin fechas por delante, Only Girls / Only Boys no se enseñan
+  document.querySelectorAll('#catGrid .cat-btn').forEach(b => { if(/^Only/.test(b.dataset.cat) && !TABLE_OPTIONS[b.dataset.cat]) b.remove(); });
+
   // ── Vídeo de Samantha: arranca solo CON SONIDO; las categorías salen encima al terminar ──
   const samVideo = document.getElementById('samVideo');
   const muteBtn = document.getElementById('muteBtn');

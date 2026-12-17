@@ -142,7 +142,7 @@
 
   @media (max-width:380px){ .hello .big{font-size:20px;} .confirm-msg .line1{font-size:15px;} .confirm-msg .line2{font-size:11.5px;} .page{padding:6px 14px 16px;} }
 
-  /* ── Pago Stripe: aro rojo pulsante + badge "Confirmar" en el asiento del usuario ── */
+  /* ── Aro rojo pulsante + badge "Confirmar" en el asiento del usuario ── */
   .seat.user{position:relative;}
   .seat.user.pago-pendiente .seat-avatar{background:#e11d48;border-color:#e11d48;animation:flbPulso 1.6s ease-out infinite;cursor:pointer;}
   .seat.user.pago-pendiente .seat-avatar::before{display:none;}
@@ -251,6 +251,12 @@
   .aviso-foto button{flex:0 0 auto;border:none;background:transparent;color:#fff;font-size:22px;line-height:1;cursor:pointer;padding:0 4px;}
   body.embed .aviso-foto{position:absolute;top:calc(var(--vis-top,0px) + 20px);}
   .entrada-preview{display:block;width:100%;max-height:58vh;object-fit:contain;border-radius:10px;margin:6px 0 12px;border:1px solid var(--border);background:#f7f9ff;}
+  .promo-navidad{text-align:center;font-family:'Playfair Display',serif;font-size:17px;color:var(--blue-dark);background:#f2f6fc;border-radius:10px;padding:10px;margin:0 0 8px;}
+  .promo-navidad strong{font-size:22px;}
+  .promo-navidad s{color:#6B6B6B;font-size:17px;margin:0 4px;text-decoration-thickness:2px;}
+  .promo-navidad small{display:block;font-family:'Montserrat',sans-serif;font-size:11.5px;color:#6B6B6B;}
+  .promo-navidad[hidden]{display:none;}
+  .seat-avatar.filled.ocupado{background:#002d74 url('https://i.ibb.co/zV4PnK1j/imagen-2026-06-04-175151913.png') center/cover no-repeat;border:0;}
 </style>
 </head>
 <body>
@@ -265,6 +271,7 @@
     <span class="share-toast" id="shareToast">Enlace copiado</span>
     <h1 class="big" id="helloTitle">¡Ya tienes tu sitio en la <em>mesa</em>!</h1>
     <p class="sub" id="helloSub"></p>
+    <p class="promo-navidad" id="promoLinea">🎄 Promoción Navidad <s>3,99 €</s> <strong>0 €</strong><small>Después de la promoción: 3,99 €</small></p>
   </div>
 
   <div class="table-card">
@@ -297,6 +304,8 @@
       <p class="line2">Mesa confirmada. Recordatorios por tu whatsapp.</p>
     </div>
   </div>
+
+  <div id="encuestaBloque"></div>
 
   <div class="actions-grid">
     <a class="btn-action" id="btnSiguenos" href="https://whatsapp.com/channel/0029VbDBxAuEgGfN02OdOX1l" target="_blank" rel="noopener">Síguenos + Planes</a>
@@ -381,8 +390,9 @@
         </label>
       </div>
       <p class="form-error" id="seatError" role="alert"></p>
+      <p class="promo-navidad">🎄 Promoción Navidad <s>3,99 €</s> <strong>0 €</strong><small>Después de la promoción: 3,99 €</small></p>
       <p class="modal-note">Te escribiremos con los detalles de tu mesa.</p>
-      <button class="modal-close" id="seatSubmit" type="submit">Siguiente</button>
+      <button class="modal-close" id="seatSubmit" type="submit">Sentarme gratis · 0 €</button>
       <button class="modal-link" id="seatAhoraNo" type="button" data-close>Ahora no</button>
     </form>
   </div>
@@ -432,40 +442,6 @@
 <input type="file" id="photoInput" accept="image/*" hidden />
 
 
-<div class="modal" id="payModal" hidden>
-  <div class="modal-box blue pay-box" role="dialog" aria-modal="true" aria-labelledby="payTitle">
-    <div class="pay-head"><h2 id="payTitle">Confirma tu mesa</h2><div class="pay-precio">3,99 € <button type="button" class="pay-info-btn" id="payInfoBtn" aria-label="Qué incluye el pago" aria-expanded="false">i</button></div></div>
-    <p class="pay-resumen" id="payResumen"></p>
-    <div class="pay-info-box" id="payInfoBox" hidden>
-      <strong>Paga la comida en el restaurante</strong> y ahora solo los gastos de gestión de la mesa, que incluyen:
-      <ul><li>Matching con usuarios</li><li>Booking de la mesa</li><li>Chat Flambao (dentro de la app)</li></ul>
-      <p>* Si no se llena la mesa se reembolsa el pago completo de los 3,99 €.</p>
-    </div>
-    <div class="pay-estado" id="payEstado">Cargando el pago…</div>
-    <div id="payExpress"></div>
-    <div class="pay-sep" id="paySep" hidden><span>o paga con tarjeta</span></div>
-    <div id="payElement"></div>
-    <div class="pay-error" id="payError" role="alert"></div>
-      <button class="modal-close" id="paySubmit" type="button" disabled>Pagar 3,99 €</button>
-    <button class="modal-link" id="payAhoraNo" type="button" data-close>Ahora no</button>
-    <p class="modal-note" style="text-align:center;margin-top:8px;">Pago seguro con Stripe.</p>
-  </div>
-</div>
-<!-- Promo: asiento gratis para los primeros usuarios -->
-<div class="modal" id="promoModal" hidden>
-  <div class="modal-box blue" role="dialog" aria-modal="true" aria-labelledby="promoTitle">
-    <div class="promo-head">
-      <h2 id="promoTitle">🎉 ¡Enhorabuena Promoción!</h2>
-      <div class="promo-sub">Navidad de Flambao</div>
-    </div>
-    <div class="promo-precio"><s>3,99 €</s><b>0 € el asiento</b></div>
-    <p style="text-align:center;">En Flambao queremos que te sientes a la mesa, te dejamos el asiento GRATIS por nuevo usuario</p>
-    <p style="text-align:center;">Descárgate la app para contactar con los usuarios.</p>
-    <button class="modal-close" id="promoSentar" type="button">Sentarme gratis</button>
-    <button class="modal-link" type="button" data-close>Ahora no</button>
-  </div>
-</div>
-
 <!-- Entrada con QR -->
 <div class="modal" id="entradaModal" hidden>
   <div class="modal-box blue" role="dialog" aria-modal="true" aria-labelledby="entradaTitle">
@@ -480,14 +456,16 @@
   <button type="button" id="avisoFotoX" aria-label="Cerrar">×</button>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<script>window.MESAS_REST = 'pabblo';</script>
 <script src="../mesas.js"></script>
+<script src="encuesta.js"></script>
 
 <!-- ===== EVENTOS DE META (FLAMBAO) · avisos de la Unit Table ===== -->
 <script>
 (function () {
   var DENTRO = !!(window.parent && window.parent !== window);   // dentro del pop-up de la landing
   var P = new URLSearchParams(location.search);
-  var PIXEL_ID = '1641532077166499', PRECIO = 3.99, MONEDA = 'EUR';
+  var PIXEL_ID = '1641532077166499', PRECIO = 0, MONEDA = 'EUR';
   var REST = (location.pathname.split('/').filter(Boolean)[0] || 'home');
   var PROX = (window.MESAS_PROXIMAS && window.MESAS_PROXIMAS[P.get('categoria') || 'Conocer Gente Nueva']) || [];
   var RESERVA = { categoria: P.get('categoria') || '', fecha: P.get('dia') || (PROX[0] ? PROX[0].dia : ''), hora: P.get('hora') || (PROX[0] ? PROX[0].hora : '') };
@@ -573,108 +551,9 @@
   //  · Cada persona está en 2 mesas distintas; cuando acepte una, quítala de la otra.
   // ═══════════════════════════════════════════════════════════════
   // ═══ FOTOS (por nombre, en minúsculas). Se usan en TODAS las mesas donde salga esa persona ═══
-  const FOTOS = {
-    'raymond': '../fotos/personas/raymond.jpg',
-    'marie': '../fotos/personas/marie.jpg',
-    'marta': '../fotos/personas/marta.jpg',
-    'manuel': '../fotos/personas/manuel.jpg',
-    'ale': '../fotos/personas/ale.jpg',
-    'guillermo': '../fotos/personas/guillermo.jpg',
-    'david': '../fotos/personas/david.jpg',
-    'francesca': '../fotos/personas/francesca.jpg',
-    'natalia': '../fotos/personas/natalia.jpg',
-    'jose ignacio': '../fotos/personas/jose-ignacio.jpg',
-    'ana': '../fotos/personas/ana-pabblo.jpg',
-    'sergio': '../fotos/personas/sergio.jpg',
-    'helena': '../fotos/personas/helena.jpg',
-    'ares': '../fotos/personas/ares.jpg',
-    'patricia': '../fotos/personas/patricia.jpg',
-    'david nuevo': '../fotos/personas/david-nuevo.jpg',
-  };
-
-  const MESAS = [
-
-    // ┌──────────────────────────────────────────────────────────┐
-    // │ CONOCER GENTE NUEVA · MESA 1                             │
-    // └──────────────────────────────────────────────────────────┘
-    { categoria: 'Conocer Gente Nueva', dia: 'Viernes, 13 de noviembre', hora: '14:00', sentados: [
-        { nombre: 'David', foto: FOTOS['david nuevo'] },
-        { nombre: 'Patricia', foto: '' },
-        { nombre: 'José Ignacio', foto: '' },
-        { nombre: 'Helena', foto: '' },
-    ]},
-
-    // ┌──────────────────────────────────────────────────────────┐
-    // │ CONOCER GENTE NUEVA · MESA 2                             │
-    // └──────────────────────────────────────────────────────────┘
-    { categoria: 'Conocer Gente Nueva', dia: 'Miércoles, 18 de noviembre', hora: '20:00', sentados: [
-        { nombre: 'Ana', foto: '' },
-        { nombre: 'David', foto: '' },
-        { nombre: 'Natalia', foto: '' },
-        { nombre: 'Ares', foto: '' },
-    ]},
-
-    // ┌──────────────────────────────────────────────────────────┐
-    // │ NEGOCIOS · MESA 1                                        │
-    // └──────────────────────────────────────────────────────────┘
-    { categoria: 'Negocios', dia: 'Miércoles, 11 de noviembre', hora: '14:00', sentados: [
-        { nombre: 'David', foto: FOTOS['david nuevo'] },
-        { nombre: 'Ana', foto: '' },
-        { nombre: 'Sergio', foto: '' },
-        { nombre: 'marta', foto: '' },
-    ]},
-
-    // ┌──────────────────────────────────────────────────────────┐
-    // │ NEGOCIOS · MESA 2                                        │
-    // └──────────────────────────────────────────────────────────┘
-    { categoria: 'Negocios', dia: 'Jueves, 19 de noviembre', hora: '14:00', sentados: [
-        { nombre: 'Patricia', foto: '' },
-        { nombre: 'David', foto: '' },
-        { nombre: 'Francesca', foto: '' },
-        { nombre: 'Raymond', foto: '' },
-    ]},
-
-    // ┌──────────────────────────────────────────────────────────┐
-    // │ ABIERTO AL AMOR · MESA 1                                 │
-    // └──────────────────────────────────────────────────────────┘
-    { categoria: 'Abierto al Amor', dia: 'Jueves, 12 de noviembre', hora: '20:00', sentados: [
-        { nombre: 'José Ignacio', foto: '' },
-        { nombre: 'Natalia', foto: '' },
-        { nombre: 'Guillermo', foto: '' },
-        { nombre: 'Marie', foto: '' },
-    ]},
-
-    // ┌──────────────────────────────────────────────────────────┐
-    // │ ABIERTO AL AMOR · MESA 2                                 │
-    // └──────────────────────────────────────────────────────────┘
-    { categoria: 'Abierto al Amor', dia: 'Viernes, 20 de noviembre', hora: '20:00', sentados: [
-        { nombre: 'Helena', foto: '' },
-        { nombre: 'Ares', foto: '' },
-        { nombre: 'Ale', foto: '' },
-        { nombre: 'manuel', foto: '' },
-    ]},
-
-    // ┌──────────────────────────────────────────────────────────┐
-    // │ NUEVOS COMIENZOS · MESA 1                                │
-    // └──────────────────────────────────────────────────────────┘
-    { categoria: 'Nuevos Comienzos', dia: 'Miércoles, 11 de noviembre', hora: '20:00', sentados: [
-        { nombre: 'Sergio', foto: '' },
-        { nombre: 'Francesca', foto: '' },
-        { nombre: 'Guillermo', foto: '' },
-        { nombre: 'Ale', foto: '' },
-    ]},
-
-    // ┌──────────────────────────────────────────────────────────┐
-    // │ NUEVOS COMIENZOS · MESA 2                                │
-    // └──────────────────────────────────────────────────────────┘
-    { categoria: 'Nuevos Comienzos', dia: 'Viernes, 13 de noviembre', hora: '20:00', sentados: [
-        { nombre: 'marta', foto: '' },
-        { nombre: 'Raymond', foto: '' },
-        { nombre: 'Marie', foto: '' },
-        { nombre: 'manuel', foto: '' },
-    ]},
-
-  ];
+  // Sin personas de ejemplo: los 8 asientos salen libres y solo se sienta gente real
+  const FOTOS = {};
+  const MESAS = [];
 
   const params = new URLSearchParams(window.location.search);
   let nombreRaw = (params.get('nombre') || '').trim();
@@ -750,6 +629,8 @@
     'abierto al amor':     { color:'#D62828', texto:'Para quienes quieren abrirse al amor. Una mesa con la intención de conocer a alguien especial alrededor de una buena cena.' },
     'negocios':            { color:'#2563C9', texto:'Para hacer contactos profesionales. Networking cara a cara y alrededor de una mesa, mucho más natural que un evento de negocios.' },
     'nuevos comienzos':    { color:'#F2B705', ink:'#1d1d1b', dark:'#A67C00', texto:'Para empezar de cero: una nueva ciudad, una nueva etapa. Una mesa para encontrar gente con la que arrancar con buen pie.' },
+    'only girls':          { color:'#FF4FA3', texto:'Mesa solo para chicas: conoce a otras chicas alrededor de una buena cena.' },
+    'only boys':           { color:'#5B3FB5', texto:'Mesa solo para chicos: conoce a otros chicos alrededor de una buena cena.' },
     'mi agenda':           { color:'#6B6B6B', texto:'Tu espacio personal para compartir planes con tus propios contactos.' }
   };
   const catKey = categoria.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').trim();
@@ -811,7 +692,7 @@
   const profileModal = document.getElementById('profileModal');
   const chatModal = document.getElementById('chatModal');
   document.getElementById('chatBtn').addEventListener('click', () => { chatModal.hidden = false; });
-  [inviteModal, downloadModal, seatModal, profileModal, chatModal, document.getElementById('graciasModal'), document.getElementById('promoModal'), document.getElementById('entradaModal')].forEach(m => m.addEventListener('click', (e) => {
+  [inviteModal, downloadModal, seatModal, profileModal, chatModal, document.getElementById('graciasModal'), document.getElementById('entradaModal')].forEach(m => m.addEventListener('click', (e) => {
     if(e.target === m || e.target.closest('[data-close]')) m.hidden = true;
   }));
 
@@ -913,6 +794,16 @@
     label.textContent = (nombre.split(' ')[0] || 'Invitado');
   }
 
+  function ocuparOcupado(seatEl){
+    seatEl.dataset.ocupado = '1';
+    const avatar = seatEl.querySelector('.seat-avatar');
+    avatar.classList.remove('empty');
+    avatar.classList.add('filled', 'ocupado');
+    const invBtn = avatar.querySelector('.invite-btn');
+    if(invBtn) invBtn.remove();
+    seatEl.querySelector('.seat-label').textContent = 'Ocupado';
+  }
+
   // Las personas ya sentadas aparecen desde el primer momento
   // Se pintan los 7 asientos de los demás. Cada persona REAL que se sienta (las del Google Sheet y tú al pagar)
   // quita una de las fotos de ejemplo, para que la mesa no parezca llenarse de golpe.
@@ -925,11 +816,17 @@
       otrosSeatEls[i] = nuevo;
     });
     const nFalsos = Math.max(0, SENTADOS.length - realesCSV.length - (usuarioPagado ? 1 : 0));
+    // Dos asientos "Ocupado" (solo el logo, sin nombre ni foto). La gente real nunca se quita:
+    // si hicieran falta sus sillas, primero desaparecen los "Ocupado".
+    const nOcupados = Math.max(0, Math.min(2, otrosSeatEls.length - realesCSV.length));
+    const sitiosOcupados = [1, 4].slice(0, nOcupados);
+    sitiosOcupados.forEach(n => ocuparOcupado(otrosSeatEls[n]));
+    const libres = otrosSeatEls.filter((s, n) => sitiosOcupados.indexOf(n) === -1);
     let i = 0;
-    SENTADOS.slice(0, nFalsos).forEach(p => { ocuparAsiento(otrosSeatEls[i++], p.nombre, p.foto, true); });
+    SENTADOS.slice(0, nFalsos).forEach(p => { ocuparAsiento(libres[i++], p.nombre, p.foto, true); });
     realesCSV.forEach(r => {
-      if(i >= otrosSeatEls.length) return;
-      const seat = otrosSeatEls[i++];
+      if(i >= libres.length) return;
+      const seat = libres[i++];
       ocuparAsiento(seat, r.nombre, r.foto || null, false);
       if(r.buscar) seat.dataset.buscar = '1';
     });
@@ -1023,7 +920,7 @@
   // ── Google Form (solo cuando ya ha pagado: sin pago no hay asiento) ──
   //    El Form no tiene campo de email: va en el campo del teléfono.
   async function enviarInscripcion(nombreCompleto, email, telefono, estado){   // estado: 'pendiente' (al pulsar Siguiente) o 'pagado' (cuando Stripe confirma)
-    const mesaInfo = categoria + (dia ? (', ' + dia + (hora ? (' ' + hora) : '')) : '') + ' · ' + (estado === 'pagado' ? 'PAGADO' : (estado === 'gratis' ? 'GRATIS (PRIMEROS USUARIOS)' : 'PENDIENTE DE PAGO'));
+    const mesaInfo = categoria + (dia ? (', ' + dia + (hora ? (' ' + hora) : '')) : '') + ' · ' + (estado === 'pagado' ? 'PAGADO' : (estado === 'gratis' ? 'GRATIS (PROMOCIÓN NAVIDAD)' : 'PENDIENTE DE PAGO'));
     if(!FORM_ID || !FORM_ENTRY_NOMBRE || !FORM_ENTRY_TELEFONO) return;
     const body = new URLSearchParams();
     if(FORM_ENTRY_APELLIDOS){
@@ -1050,8 +947,6 @@
     }
   }
 
-  let quieroGratis = false;   // viene de la promo 0 €: al enviar el formulario se sienta gratis
-  var abrirPago = function(){};   // lo define el bloque de Stripe, más abajo
 
   // ── Teléfono con prefijo (por defecto +34, y se puede elegir cualquier otro) ──
   const PAISES_TXT = 'ES:34,PT:351,FR:33,IT:39,DE:49,GB:44,US:1,MX:52,AR:54,CO:57,CL:56,PE:51,VE:58,EC:593,UY:598,MA:212,' +
@@ -1161,12 +1056,6 @@
     try{ localStorage.setItem('flb_ultimo', JSON.stringify(datosUsuario)); }catch(e2){}
     if(window.avisarMeta) avisarMeta('lead', { nombre: nom, apellidos: ape, email: email, telefono: '+' + prefijoActual.cod + telLocal }); // META
 
-    // También al Google Form, marcado como PENDIENTE DE PAGO: así tenemos sus datos aunque no pague. Una sola vez por persona y mesa.
-    try{
-      const kForm = 'flb_form_pend|' + claveMesa + '|' + email.toLowerCase();
-      if(!localStorage.getItem(kForm)){ localStorage.setItem(kForm, '1'); enviarInscripcion(nom + ' ' + ape, email, '+' + prefijoActual.cod + telLocal, 'pendiente'); }
-    }catch(e3){ enviarInscripcion(nom + ' ' + ape, email, '+' + prefijoActual.cod + telLocal, 'pendiente'); }
-
     if(esInvitado){
       // Entra por invitación: pasa a su propia mesa (sin modo invitado) y allí se abre el pago
       const q = new URLSearchParams(location.search);
@@ -1176,8 +1065,7 @@
     }
     seatModal.hidden = true;
     pintarCabecera();
-    if(quieroGratis && window.sentarGratis){ quieroGratis = false; window.sentarGratis(); return; }
-    abrirPago();   // al pulsar "Siguiente" se abre el pago; sus datos se guardan como "pendiente de pago"
+    window.sentarGratis();   // Promoción Navidad: se sienta directamente, sin pago
   });
 
   // ── Parsea el CSV (una sola columna "nombre_mesa" con cada inscripción) ──
@@ -1261,7 +1149,7 @@
 
   cargarAsistentes();
   // Cada 20 s mira si se ha sentado alguien más (y si ha subido su foto)
-  setInterval(() => { const pm = document.getElementById('payModal'); if(!document.hidden && !(pm && !pm.hidden)) cargarAsistentes(); }, 20000);
+  setInterval(() => { if(!document.hidden) cargarAsistentes(); }, 20000);
 
   // (El botón "Refrescar mesa" se sustituyó por "Síguenos + Planes"; la mesa se sigue actualizando sola cada 20 s)
 
@@ -1324,7 +1212,7 @@
         usuario: seat.classList.contains('user') || seat.classList.contains('guest'),
         pendiente: seat.classList.contains('pago-pendiente'),
         blur: !!fotoEl,
-        src: m ? m[1] : ''
+        src: (m && !seat.dataset.ocupado) ? m[1] : ''   // "Ocupado": se dibuja el logo de Flambao
       };
     });
     const arriba = leerAsientos('seatsGridTop'), abajo = leerAsientos('seatsGridBottom');
@@ -1564,14 +1452,9 @@ document.getElementById('btnShare').addEventListener('click', async function(){
   }
 });
 
-  // ═══════════════════════════════════════════════════════════════
-  //  PAGO CON STRIPE (3,99 €) — aro rojo + "Confirmar" en tu asiento
-  //  Pega aquí tu clave PÚBLICA (pk_test_… para pruebas, pk_live_… en producción)
-  // ═══════════════════════════════════════════════════════════════
-  const STRIPE_PUBLISHABLE_KEY = 'pk_live_51UQmiLBj1aVDCAhIALYy36M3zCRnMKgAeYSS2faNXT2TogPLzRKsz4bfvMEhqzsWFDsSmu3sbi2ams1ylXTtteg6002rD9FXZY';
-  const CREAR_PAGO_URL = 'https://europe-west1-flambao-8f1fd.cloudfunctions.net/crearPago';
+  // ═════ PROMOCIÓN NAVIDAD: asiento a 0 €, sin pago ═════
 
-  // ── Pago completado: gracias + confeti ──
+  // ── Asiento confirmado: gracias + confeti ──
   function lanzarConfeti(){
     if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const cv = document.getElementById('confeti');
@@ -1629,10 +1512,6 @@ document.getElementById('btnShare').addEventListener('click', async function(){
     const avatarUser = document.querySelector('[data-user-seat]');
     if(!seatUser || !avatarUser) return;
     const line2 = document.querySelector('.confirm-msg .line2');
-    const payModal = document.getElementById('payModal');
-    const payEstado = document.getElementById('payEstado');
-    const payError = document.getElementById('payError');
-    const paySubmit = document.getElementById('paySubmit');
 
     // Círculo rojo entero con "Confirmar" dentro
     const badge = document.createElement('button');
@@ -1640,6 +1519,16 @@ document.getElementById('btnShare').addEventListener('click', async function(){
     badge.className = 'pago-badge';
     badge.textContent = 'Confirmar';
     avatarUser.appendChild(badge);
+
+    // Guarda el asiento a 0 € en Firebase para que lo vean los demás (no duplica a quien ya está)
+    function guardarAsiento(){
+      if(!datosUsuario || !dia || !hora) return;
+      fetch(FOTOS_API + '/apuntarGratis', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
+        body: JSON.stringify({ restaurante: RESTAURANTE, categoria: categoria, dia: dia, hora: hora, nombre: nombreRaw,
+          email: datosUsuario.email, telefono: datosUsuario.telefono || '', whatsapp: datosUsuario.acepto ? 'si' : 'no' })
+      }).catch(err => console.log('[Flambao] No se pudo guardar el asiento:', err));
+    }
 
     function setPagado(){
       seatUser.classList.remove('pago-pendiente');
@@ -1656,158 +1545,41 @@ document.getElementById('btnShare').addEventListener('click', async function(){
       pintarCabecera();
     }
     // Pago completado: ahora sí hay asiento (y se quita una foto de ejemplo)
-    function marcarPagado(gratis){
+    function marcarPagado(){
       const eraNuevo = !usuarioPagado;
       usuarioPagado = true;
       guardarMesa();
       setPagado();
+      document.getElementById('encuestaBloque').hidden = true;
+      document.getElementById('promoLinea').hidden = true;
       if(eraNuevo){
-        if(!gratis && window.avisarMeta) avisarMeta('compra'); // META: solo si ha pagado
+        guardarAsiento();
         renderOtros();
-        if(datosUsuario) enviarInscripcion(nombreRaw, datosUsuario.email, datosUsuario.telefono, gratis ? 'gratis' : 'pagado');
+        if(datosUsuario) enviarInscripcion(nombreRaw, datosUsuario.email, datosUsuario.telefono, 'gratis');
         cargarFotos();
         prepararImagenInvitacion();
         mostrarGracias();
       }
     }
 
-    // Vuelta de un pago con redirección (p. ej. 3D Secure)
-    const qp = new URLSearchParams(location.search);
-    if(qp.get('redirect_status') === 'succeeded' && datosUsuario && !usuarioPagado) marcarPagado();
+    if(usuarioPagado){ setPagado(); guardarAsiento(); }   // quien ya se sentó antes en este móvil queda guardado
+    else setPendiente();
 
-    if(usuarioPagado) setPagado(); else setPendiente();
-
-    let stripe = null, elements = null, cargando = false;
-
-    function cargarStripeJs(){
-      return new Promise((resolve, reject) => {
-        if(window.Stripe) return resolve();
-        const s = document.createElement('script');
-        s.src = 'https://js.stripe.com/v3/';
-        s.onload = resolve;
-        s.onerror = () => reject(new Error('No se pudo cargar Stripe'));
-        document.head.appendChild(s);
-      });
-    }
-
-    async function prepararPago(){
-      if(elements || cargando) return;
-      payError.textContent = '';
-      if(!STRIPE_PUBLISHABLE_KEY){
-        payEstado.textContent = 'Pago en preparación: falta configurar la clave pública de Stripe.';
-        return;
-      }
-      cargando = true;
-      payEstado.hidden = false;
-      payEstado.textContent = 'Cargando el pago…';
-      try{
-        await cargarStripeJs();
-        // crearPago crea el pago Y deja sus datos guardados como "pendiente" en Firestore
-        const resp = await fetch(CREAR_PAGO_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            restaurante: RESTAURANTE, categoria: categoria, dia: dia || '', hora: hora || '',
-            nombre: nombreRaw, email: datosUsuario ? datosUsuario.email : '',
-            telefono: datosUsuario ? (datosUsuario.telefono || '') : '', whatsapp: (datosUsuario && datosUsuario.acepto) ? 'si' : 'no'
-          })
-        });
-        const data = await resp.json();
-        if(!resp.ok || !data.clientSecret) throw new Error(data.error || 'No se pudo iniciar el pago');
-        stripe = Stripe(STRIPE_PUBLISHABLE_KEY);
-        elements = stripe.elements({
-          clientSecret: data.clientSecret,
-          locale: 'es',
-          appearance: { theme: 'stripe', variables: { colorPrimary: '#002d74', fontFamily: 'Montserrat, sans-serif', borderRadius: '6px' } }
-        });
-        const exp = elements.create('expressCheckout', {
-          buttonHeight: 44,
-          buttonTheme: { applePay: 'black', googlePay: 'black' },
-          paymentMethods: { applePay: 'auto', googlePay: 'auto', link: 'never', amazonPay: 'never', paypal: 'never', klarna: 'never' }
-        });
-        exp.on('ready', (ev) => {
-          const m = ev.availablePaymentMethods;
-          const hay = !!m && Object.values(m).some(Boolean);
-          document.getElementById('payExpress').hidden = !hay;
-          document.getElementById('paySep').hidden = !hay;
-        });
-        exp.on('confirm', async () => {
-          const r = await stripe.confirmPayment({ elements, redirect: 'if_required', confirmParams: { return_url: location.href } });
-          if(r.error){ payError.textContent = r.error.message || 'El pago no se ha podido completar.'; return; }
-          if(r.paymentIntent && (r.paymentIntent.status === 'succeeded' || r.paymentIntent.status === 'processing')){
-            marcarPagado(); payModal.hidden = true;
-          }
-        });
-        exp.mount('#payExpress');
-        elements.create('payment', {
-          layout: { type: 'tabs' },
-          wallets: { applePay: 'never', googlePay: 'never' },
-          fields: { billingDetails: { address: { country: 'never' } } },
-          terms: { card: 'never' }
-        }).mount('#payElement');
-        payEstado.hidden = true;
-        paySubmit.disabled = false;
-      }catch(err){
-        payEstado.textContent = 'No hemos podido cargar el pago. Inténtalo de nuevo en un momento.';
-        payError.textContent = '';
-        elements = null;
-      }finally{
-        cargando = false;
-      }
-    }
-
-    abrirPago = function(){
+    window.sentarGratis = marcarPagado;
+    // Botón "Confirmar": si ya tenemos sus datos se sienta; si no, primero el formulario
+    function confirmar(){
       if(usuarioPagado) return;
-      if(!datosUsuario){ abrirFormulario(); return; }   // primero nombre, apellidos y email
-      document.getElementById('payResumen').textContent = RESTAURANTE_DISPLAY + ' · ' + categoria + ' · ' + (dia || 'Por confirmar') + (hora ? (' · ' + hora + ' h') : '');
-      payModal.hidden = false;
-      prepararPago();
-    };
-    badge.addEventListener('click', (e) => { e.stopPropagation(); if(window.avisarMeta) avisarMeta('confirmar'); /* META */ abrirPago(); });
-    avatarUser.addEventListener('click', (e) => {
-      if(!seatUser.classList.contains('pago-pendiente')) return;
-      if(e.target.closest('.add-photo-btn')) return;
       if(window.avisarMeta) avisarMeta('confirmar'); // META
-      abrirPago();
-    });
-    payModal.addEventListener('click', (e) => {
-      if(e.target === payModal || e.target.closest('[data-close]')) payModal.hidden = true;
-    });
-
-    paySubmit.addEventListener('click', async () => {
-      if(!stripe || !elements) return;
-      paySubmit.disabled = true;
-      paySubmit.textContent = 'Procesando…';
-      payError.textContent = '';
-      const { error, paymentIntent } = await stripe.confirmPayment({
-        elements,
-        redirect: 'if_required',
-        confirmParams: { return_url: location.href, payment_method_data: { billing_details: { address: { country: 'ES' } } } }
-      });
-      if(error){
-        payError.textContent = error.message || 'El pago no se ha podido completar.';
-        paySubmit.disabled = false;
-        paySubmit.textContent = 'Pagar 3,99 €';
-        return;
-      }
-      if(paymentIntent && (paymentIntent.status === 'succeeded' || paymentIntent.status === 'processing')){
-        marcarPagado();
-        payModal.hidden = true;
-      }else{
-        payError.textContent = 'El pago no se ha completado. Inténtalo de nuevo.';
-        paySubmit.disabled = false;
-        paySubmit.textContent = 'Pagar 3,99 €';
-      }
+      if(datosUsuario) marcarPagado(); else abrirFormulario();
+    }
+    badge.addEventListener('click', (e) => { e.stopPropagation(); confirmar(); });
+    avatarUser.addEventListener('click', (e) => {
+      if(e.target.closest('.add-photo-btn')) return;
+      confirmar();
     });
 
-    // ── "Ahora no" del pago → promo 0 € → asiento gratis ──
-    document.getElementById('payAhoraNo').addEventListener('click', () => {
-      if(!usuarioPagado) document.getElementById('promoModal').hidden = false;
-    });
-    window.sentarGratis = function(){ marcarPagado(true); };
-
-    // Llega desde un enlace de invitación y ya ha rellenado el formulario: se abre el pago directamente
-    if(qp.get('pagar') === '1' && datosUsuario && !usuarioPagado) abrirPago();
+    // Llega desde un enlace de invitación y ya ha rellenado el formulario
+    if(new URLSearchParams(location.search).get('pagar') === '1' && datosUsuario && !usuarioPagado) marcarPagado();
   })();
 
   // ═════ ENTRADA: imagen con la mesa + QR (día, hora, lugar) ═════
@@ -1882,24 +1654,8 @@ document.getElementById('btnShare').addEventListener('click', async function(){
     return new Promise(res => c.toBlob(res, 'image/png'));
   }
 
-  // ── "Ahora no" del formulario → promo 0 € → "Sentarme gratis" ──
-  document.getElementById('seatAhoraNo').addEventListener('click', () => {
-    if(usuarioPagado) return;
-    quieroGratis = false;
-    document.getElementById('promoModal').hidden = false;
-  });
-  document.getElementById('promoSentar').addEventListener('click', () => {
-    document.getElementById('promoModal').hidden = true;
-    if(datosUsuario && window.sentarGratis){ window.sentarGratis(); }
-    else{ quieroGratis = true; abrirFormulario(); }   // primero sus datos, luego se sienta gratis
-  });
-
-  // ── "i" del pago: qué incluye ──
-  document.getElementById('payInfoBtn').addEventListener('click', () => {
-    const box = document.getElementById('payInfoBox'), btn = document.getElementById('payInfoBtn');
-    box.hidden = !box.hidden;
-    btn.setAttribute('aria-expanded', box.hidden ? 'false' : 'true');
-  });
+  // ── Encuesta "¿Por qué no te encaja?" al final de la mesa (solo si no está sentado) ──
+  if(!usuarioPagado) FlambaoEncuesta.montar(document.getElementById('encuestaBloque'), { categoria: categoria, dia: dia, hora: hora });
 
   // ── Aviso "Ya solo te queda cargar tu foto…": se quita solo a los 30 s ──
   let avisoFotoTimer = null;

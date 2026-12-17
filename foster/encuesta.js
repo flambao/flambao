@@ -56,7 +56,7 @@
   // Botón grande: abre el WhatsApp de Flambao con el mensaje escrito. La foto de la mesa sale como
   // vista previa del enlace (páginas y fotos de la carpeta mesa/, una por categoría).
   function enlaceWhatsApp(ctx) {
-    var slug = ctx.categoria.toLowerCase().replace(/ /g, '-');
+    var slug = ctx.categoria.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
     var url = new URL('mesa/' + slug + '.html', location.href);
     url.search = new URLSearchParams({ dia: ctx.dia, hora: ctx.hora }).toString();
     var texto = 'Quiero guardar estas opciones de mesa para revisarlas más tarde\n' + url.toString();
