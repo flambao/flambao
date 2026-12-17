@@ -6,7 +6,7 @@
   var E = { nombre: 'entry.1868509603', apellidos: 'entry.1402635241', telefono: 'entry.1956010303', correo: 'entry.325924677', mesa: 'entry.626410156', origen: 'entry.29553462' };
   var MOTIVOS = ['Día y hora', 'Lugar', 'No me gusta el formato', 'Otros'];
   var HECHA = 'flb_encuesta_foster';
-  var WHATSAPP = '34681908181';   // WhatsApp Business de Flambao
+  var WHATSAPP = '34681819081';   // WhatsApp Business de Flambao
 
   function yaHecha() { try { return !!sessionStorage.getItem(HECHA); } catch (e) { return false; } }
   function marcarHecha() { try { sessionStorage.setItem(HECHA, '1'); } catch (e) {} }
@@ -26,7 +26,6 @@
     '.enc-porque{width:100%;margin-top:14px;padding:12px;border:1.5px solid #002d74;border-radius:10px;background:#fff;color:#002d74;font-size:14px;font-weight:700;}' +
     '.enc-panel{margin-top:10px;}' +
     '.enc [hidden]{display:none;}' +
-    '.enc-foto{display:block;width:100%;max-height:44vh;object-fit:contain;margin:0 0 12px;border:1px solid #E8E8E8;border-radius:10px;}' +
     '.enc h3{font-family:"Playfair Display",serif;font-size:19px;margin:0 0 12px;color:#002d74;}' +
     '.enc button{font-family:Montserrat,sans-serif;cursor:pointer;}' +
     '.enc-op{display:block;width:100%;margin:0 0 8px;padding:12px;border:1.5px solid #002d74;border-radius:8px;background:#fff;color:#002d74;font-size:14px;font-weight:700;}' +
@@ -54,58 +53,21 @@
     if (typeof window.fbq === 'function') fbq('trackCustom', 'Encuesta_NoEncaja', { content_name: 'foster', motivo: motivo || 'Respuesta propia' });
   }
 
-  // Botón grande: hace la "foto" de la mesa y abre el WhatsApp de Flambao con el mensaje ya escrito
-  function guardar(zona, ctx) {
-    var url = new URL('unit-table.html', location.href);
-    url.search = new URLSearchParams({ categoria: ctx.categoria, dia: ctx.dia, hora: ctx.hora }).toString();
-    var texto = '¡Hola Flambao! Quiero guardarme esta mesa y recibir updates de mesas 🙌\n' +
-      ctx.categoria + ' · Foster Hollywood Sant Boi · ' + ctx.dia + ' · ' + ctx.hora + ' h\n' + url.toString();
-    zona.innerHTML = '<p class="enc-cargando">Haciendo la foto de tu mesa…</p>';
-
-    function pintar(blob) {
-      zona.innerHTML = '';
-      if (blob) {
-        var img = document.createElement('img');
-        img.className = 'enc-foto';
-        img.alt = 'Foto de tu mesa';
-        img.src = URL.createObjectURL(blob);
-        zona.appendChild(img);
-      }
-      var a = document.createElement('a');
-      a.className = 'enc-wa';
-      a.href = 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(texto);
-      a.target = '_blank';
-      a.rel = 'noopener';
-      a.textContent = 'Enviar al WhatsApp';
-      a.addEventListener('click', function () {
-        marcarHecha();
-        if (typeof window.fbq === 'function') fbq('trackCustom', 'Guardar_Mesa_WhatsApp', { content_name: 'foster' });
-      });
-      zona.appendChild(a);
-      if (blob) {
-        var g = document.createElement('button');
-        g.type = 'button';
-        g.className = 'enc-cerrar';
-        g.textContent = 'Guardar la foto en mi móvil';
-        g.addEventListener('click', function () {
-          var file = new File([blob], 'mesa-flambao.png', { type: 'image/png' });
-          var bajar = function () { var d = document.createElement('a'); d.href = URL.createObjectURL(blob); d.download = 'mesa-flambao.png'; d.click(); };
-          if (navigator.canShare && navigator.canShare({ files: [file] })) {
-            navigator.share({ files: [file] }).catch(function (err) { if (!err || err.name !== 'AbortError') bajar(); });
-          } else bajar();
-        });
-        zona.appendChild(g);
-      }
-    }
-    // Si la foto falla, se puede enviar el mensaje igualmente
-    Promise.resolve().then(function () { return ctx.foto(); }).then(pintar, function (err) { console.log('[Flambao] No se pudo hacer la foto:', err); pintar(null); });
+  // Botón grande: abre el WhatsApp de Flambao con el mensaje escrito. La foto de la mesa sale como
+  // vista previa del enlace (páginas y fotos de la carpeta mesa/, una por categoría).
+  function enlaceWhatsApp(ctx) {
+    var slug = ctx.categoria.toLowerCase().replace(/ /g, '-');
+    var url = new URL('mesa/' + slug + '.html', location.href);
+    url.search = new URLSearchParams({ dia: ctx.dia, hora: ctx.hora }).toString();
+    var texto = 'Quiero guardar estas opciones de mesa para revisarlas más tarde\n' + url.toString();
+    return 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(texto);
   }
 
   function montar(cont, ctx, alCerrar) {
     var box = document.createElement('div');
     box.className = 'enc';
-    box.innerHTML = '<div class="enc-guardar"><button type="button" class="enc-wa">¡Guárdate la mesa para después y además recibirás updates de mesas!!</button></div>' +
-      '<button type="button" class="enc-porque" aria-expanded="false">¿Qué es lo que no te encaja?</button>' +
+    box.innerHTML = '<a class="enc-wa" target="_blank" rel="noopener">Guárdate la mesa para después y piénsatelo</a>' +
+      '<button type="button" class="enc-porque" aria-expanded="false">¿Esta mesa no te encaja?</button>' +
       '<div class="enc-panel" hidden>' +
       MOTIVOS.map(function (m) { return '<button type="button" class="enc-op" aria-pressed="false">' + m + '</button>'; }).join('') +
       '<textarea maxlength="300" placeholder="Pon tu respuesta" aria-label="Pon tu respuesta"></textarea>' +
@@ -118,7 +80,13 @@
       panel.hidden = !panel.hidden;
       porque.setAttribute('aria-expanded', panel.hidden ? 'false' : 'true');
     });
-    box.querySelector('.enc-wa').addEventListener('click', function () { guardar(box.querySelector('.enc-guardar'), ctx); });
+    var wa = box.querySelector('.enc-wa');
+    wa.href = enlaceWhatsApp(ctx);
+    wa.addEventListener('click', function () {
+      marcarHecha();
+      if (typeof window.fbq === 'function') fbq('trackCustom', 'Guardar_Mesa_WhatsApp', { content_name: 'foster' });
+      if (alCerrar) setTimeout(alCerrar, 400);
+    });
     var txt = box.querySelector('textarea'), btn = box.querySelector('.enc-enviar');
     function revisar() { btn.disabled = !motivo && !txt.value.trim(); }
     box.querySelectorAll('.enc-op').forEach(function (b) {

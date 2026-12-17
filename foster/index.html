@@ -65,6 +65,10 @@
   .cat-btn[data-cat="Only Boys"]{background:#5B3FB5;color:#fff;}
   #catGrid .cat-btn{padding-top:clamp(12px,5vw,20px);padding-bottom:clamp(12px,5vw,20px);}
   #catGrid.one{grid-template-columns:1fr;}
+  .canal-btn{display:block;width:100%;padding:13px 8px;border-radius:12px;background:#98FB98;color:#002d74;font-family:'Playfair Display',serif;font-weight:800;font-size:clamp(13px,4vw,16px);text-align:center;text-decoration:none;}
+  /* Con la mesa abierta no salen ni el cambio de categoría/día ni el vídeo "ya hay gente" (solo en la landing) */
+  .sheet-switch{display:none !important;}
+  body.mesa-open .social-strip{display:none;}
 
   /* ===== OPCIONES DE MESA YA CREADAS ===== */
   .booking-panel{display:none;margin-top:24px;background:var(--cream);border:1px solid var(--border);border-radius:8px;padding:24px 20px;max-width:none;}
@@ -219,6 +223,7 @@ src="https://www.facebook.com/tr?id=1641532077166499&ev=PageView&noscript=1"/></
           <button class="cat-btn" data-cat="Only Girls">Only Girls</button>
           <button class="cat-btn" data-cat="Only Boys">Only Boys</button>
         </div>
+        <a class="canal-btn" href="https://whatsapp.com/channel/0029VbDBxAuEgGfN02OdOX1l" target="_blank" rel="noopener" onclick="if(window.fbq) fbq('trackCustom','Canal_WhatsApp',{content_name:'foster'})">Tómate tu tiempo, únete al canal</a>
       </div>
 
       <button class="mesa-reopen" id="mesaReopen" type="button">Ver mi mesa ↑</button>
@@ -544,7 +549,7 @@ src="https://www.facebook.com/tr?id=1641532077166499&ev=PageView&noscript=1"/></
   }
   function cerrarMesa(){
     // Si cierra la mesa sin haberse sentado: "¿Por qué no te encaja?" (una vez por visita)
-    if(heroBlock.classList.contains('mesa-open') && selectedOption) FlambaoEncuesta.popup({ categoria: selectedCat, dia: selectedOption.day, hora: selectedOption.time, foto: () => mesaFrame.contentWindow.buildInviteImage(true) });
+    if(heroBlock.classList.contains('mesa-open') && selectedOption) FlambaoEncuesta.popup({ categoria: selectedCat, dia: selectedOption.day, hora: selectedOption.time });
     heroBlock.classList.remove('mesa-open');
     document.body.classList.remove('mesa-open');
     heroBlock.style.minHeight = '';

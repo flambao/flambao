@@ -801,7 +801,7 @@
     avatar.classList.add('filled', 'ocupado');
     const invBtn = avatar.querySelector('.invite-btn');
     if(invBtn) invBtn.remove();
-    seatEl.querySelector('.seat-label').textContent = 'Ocupado/a';
+    seatEl.querySelector('.seat-label').textContent = 'Ocupado';
   }
 
   // Las personas ya sentadas aparecen desde el primer momento
@@ -816,8 +816,8 @@
       otrosSeatEls[i] = nuevo;
     });
     const nFalsos = Math.max(0, SENTADOS.length - realesCSV.length - (usuarioPagado ? 1 : 0));
-    // Dos asientos "Ocupado/a" (solo el logo, sin nombre ni foto). La gente real nunca se quita:
-    // si hicieran falta sus sillas, primero desaparecen los "Ocupado/a".
+    // Dos asientos "Ocupado" (solo el logo, sin nombre ni foto). La gente real nunca se quita:
+    // si hicieran falta sus sillas, primero desaparecen los "Ocupado".
     const nOcupados = Math.max(0, Math.min(2, otrosSeatEls.length - realesCSV.length));
     const sitiosOcupados = [1, 4].slice(0, nOcupados);
     sitiosOcupados.forEach(n => ocuparOcupado(otrosSeatEls[n]));
@@ -1186,7 +1186,7 @@
     });
   }
 
-  async function buildInviteImage(guardada){
+  async function buildInviteImage(){
     // La imagen es una "captura" de la mesa REAL: mismos asientos, nombres, fotos, categoría, restaurante y día/hora que se ven en pantalla
     if(document.fonts){
       await Promise.all([
@@ -1212,7 +1212,7 @@
         usuario: seat.classList.contains('user') || seat.classList.contains('guest'),
         pendiente: seat.classList.contains('pago-pendiente'),
         blur: !!fotoEl,
-        src: (m && !seat.dataset.ocupado) ? m[1] : ''   // "Ocupado/a": se dibuja el logo de Flambao
+        src: (m && !seat.dataset.ocupado) ? m[1] : ''   // "Ocupado": se dibuja el logo de Flambao
       };
     });
     const arriba = leerAsientos('seatsGridTop'), abajo = leerAsientos('seatsGridBottom');
@@ -1254,9 +1254,9 @@
     ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = INK;
     ctx.font = '800 56px ' + SANS;
-    ctx.fillText(guardada ? 'Tu mesa guardada' : (tieneNombre ? (primerNombre + ' te invita a su mesa') : 'Te han invitado a su mesa'), W / 2, 255);
+    ctx.fillText(tieneNombre ? (primerNombre + ' te invita a su mesa') : 'Te han invitado a su mesa', W / 2, 255);
     ctx.fillStyle = GRIS; ctx.font = '600 28px ' + SANS;
-    ctx.fillText(guardada ? 'Apúntate cuando quieras' : 'Mira quién está sentado y apúntate', W / 2, 308);
+    ctx.fillText('Mira quién está sentado y apúntate', W / 2, 308);
 
     // Tarjeta de la mesa
     const cx0 = 60, cy0 = 345, cw = W - 120, ch = 812;
@@ -1643,7 +1643,7 @@ document.getElementById('btnShare').addEventListener('click', async function(){
   }
 
   // ── Encuesta "¿Por qué no te encaja?" al final de la mesa (solo si no está sentado) ──
-  if(!usuarioPagado) FlambaoEncuesta.montar(document.getElementById('encuestaBloque'), { categoria: categoria, dia: dia, hora: hora, foto: () => buildInviteImage(true) });
+  if(!usuarioPagado) FlambaoEncuesta.montar(document.getElementById('encuestaBloque'), { categoria: categoria, dia: dia, hora: hora });
 
   // ── Aviso "Ya solo te queda cargar tu foto…": se quita solo a los 30 s ──
   let avisoFotoTimer = null;
