@@ -61,6 +61,14 @@
   .cat-btn[data-cat="Conocer Gente Nueva"]{background:#3FA34D;color:#fff;}
   .cat-btn[data-cat="Abierto al Amor"]{background:#E4572E;color:#fff;}
   .cat-btn[data-cat="Negocios"]{background:#1B5FAE;color:#fff;}
+  .cat-btn[data-cat="Only Girls"]{background:#FF4FA3;color:#fff;}
+  .cat-btn[data-cat="Only Boys"]{background:#5B3FB5;color:#fff;}
+  #catGrid .cat-btn{padding-top:clamp(12px,5vw,20px);padding-bottom:clamp(12px,5vw,20px);}
+  #catGrid.one{grid-template-columns:1fr;}
+  .canal-btn{display:block;width:100%;padding:13px 8px;border-radius:12px;background:#98FB98;color:#002d74;font-family:'Playfair Display',serif;font-weight:800;font-size:clamp(13px,4vw,16px);text-align:center;text-decoration:none;}
+  /* Con la mesa abierta no salen ni el cambio de categoría/día ni el vídeo "ya hay gente" (solo en la landing) */
+  .sheet-switch{display:none !important;}
+  body.mesa-open .social-strip{display:none;}
 
   /* ===== OPCIONES DE MESA YA CREADAS ===== */
   .booking-panel{display:none;margin-top:24px;background:var(--cream);border:1px solid var(--border);border-radius:8px;padding:24px 20px;max-width:none;}
@@ -212,7 +220,10 @@ src="https://www.facebook.com/tr?id=1641532077166499&ev=PageView&noscript=1"/></
           <button class="cat-btn" data-cat="Conocer Gente Nueva">Conocer Gente<br>Nueva</button>
           <button class="cat-btn" data-cat="Abierto al Amor">Abierto<br>al Amor</button>
           <button class="cat-btn" data-cat="Negocios">Negocios</button>
+          <button class="cat-btn" data-cat="Only Girls">Only Girls</button>
+          <button class="cat-btn" data-cat="Only Boys">Only Boys</button>
         </div>
+        <a class="canal-btn" href="https://whatsapp.com/channel/0029VbDBxAuEgGfN02OdOX1l" target="_blank" rel="noopener" onclick="if(window.fbq) fbq('trackCustom','Canal_WhatsApp',{content_name:'brickell'})">Tómate tu tiempo, únete al canal</a>
       </div>
 
       <button class="mesa-reopen" id="mesaReopen" type="button">Ver mi mesa ↑</button>
@@ -265,7 +276,7 @@ src="https://www.facebook.com/tr?id=1641532077166499&ev=PageView&noscript=1"/></
 <script>
 (function () {
   var PIXEL_ID = '1641532077166499';
-  var PRECIO = 3.99, MONEDA = 'EUR';
+  var PRECIO = 0, MONEDA = 'EUR';
   // Restaurante sacado de la URL: flambao.com/brickell/ -> "brickell"
   var REST = (location.pathname.split('/').filter(Boolean)[0] || 'home');
   var estado = { categoria: null, fecha: null, hora: null };
@@ -351,7 +362,9 @@ src="https://www.facebook.com/tr?id=1641532077166499&ev=PageView&noscript=1"/></
 </script>
 <!-- ===== FIN EVENTOS DE META ===== -->
 
+<script>window.MESAS_REST = 'brickell';</script>
 <script src="../mesas.js"></script>
+<script src="encuesta.js"></script>
 <script>
   const RESTAURANTE = 'Brickell Majadahonda';
 
@@ -368,6 +381,18 @@ src="https://www.facebook.com/tr?id=1641532077166499&ev=PageView&noscript=1"/></
     });
     return out;
   })();
+
+  // ── onlygirls y onlyboys llegan aquí con ?solo=… y solo enseñan esa categoría ──
+  const SOLO_CAT = { onlygirls: 'Only Girls', onlyboys: 'Only Boys' }[new URLSearchParams(location.search).get('solo')] || '';
+  if(SOLO_CAT){
+    Object.keys(TABLE_OPTIONS).forEach(c => { if(c !== SOLO_CAT) delete TABLE_OPTIONS[c]; });
+    const grid = document.getElementById('catGrid');
+    grid.querySelectorAll('.cat-btn').forEach(b => { if(b.dataset.cat !== SOLO_CAT) b.remove(); });
+    grid.classList.add('one');
+  }
+
+  // Sin fechas por delante, Only Girls / Only Boys no se enseñan
+  document.querySelectorAll('#catGrid .cat-btn').forEach(b => { if(/^Only/.test(b.dataset.cat) && !TABLE_OPTIONS[b.dataset.cat]) b.remove(); });
 
   // ── Vídeo de Samantha: arranca solo CON SONIDO; las categorías salen encima al terminar ──
   const samVideo = document.getElementById('samVideo');
@@ -429,7 +454,7 @@ src="https://www.facebook.com/tr?id=1641532077166499&ev=PageView&noscript=1"/></
     catOverlay.classList.add('revealed');
     socialStrip.classList.add('revealed');
     socialVideo.play().catch(() => {});
-    if(!selectedCat) selectCategory('Conocer Gente Nueva', false);
+    if(!selectedCat) selectCategory(SOLO_CAT || 'Conocer Gente Nueva', false);
   });
 
   // Volver a ver el vídeo sin refrescar la página
@@ -526,6 +551,8 @@ src="https://www.facebook.com/tr?id=1641532077166499&ev=PageView&noscript=1"/></
     setTimeout(enviarVisible, 450);
   }
   function cerrarMesa(){
+    // Si cierra la mesa sin haberse sentado: "¿Por qué no te encaja?" (una vez por visita)
+    if(heroBlock.classList.contains('mesa-open') && selectedOption) FlambaoEncuesta.popup({ categoria: selectedCat, dia: selectedOption.day, hora: selectedOption.time });
     heroBlock.classList.remove('mesa-open');
     document.body.classList.remove('mesa-open');
     heroBlock.style.minHeight = '';
