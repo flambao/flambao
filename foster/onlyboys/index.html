@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Flambao · Foster Hollywood · Only Boys</title>
+<script>
+  // Abre la landing del Foster enseñando solo la mesa Only Boys (conserva los UTM del anuncio)
+  var q = new URLSearchParams(location.search);
+  q.set('solo', 'onlyboys');
+  location.replace('../index.html?' + q.toString());
+</script>
+</head>
+<body><a href="../index.html?solo=onlyboys">Ir a la mesa Only Boys</a></body>
+</html>
