@@ -60,6 +60,13 @@
   .card-head{display:flex;flex-direction:column;gap:6px;}
   .cat-row{display:flex;align-items:center;gap:8px;margin-bottom:0;padding-right:80px;padding-left:0;}
   .cat-pill{display:inline-block;background:var(--cat);color:var(--cat-ink);font-family:'Playfair Display',serif;font-weight:700;font-size:13px;padding:6px 14px 6px 10px;margin-left:-10px;border-radius:999px;}
+  .cat-logo{height:20px;width:auto;flex:0 1 auto;min-width:0;max-width:42vw;margin-left:2px;display:block;object-fit:contain;}
+  .cat-pill.con-logo{white-space:nowrap;flex:0 0 auto;}
+  .cat-logo[hidden]{display:none;}
+  .modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px;}
+  .modal-head h2{margin-bottom:0;min-width:0;}
+  .modal-logo{height:30px;width:auto;max-width:48%;flex:0 1 auto;object-fit:contain;}
+  .modal-logo[hidden]{display:none;}
   .info-btn{flex:0 0 auto;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--cat-dark);background:#fff;color:var(--cat-dark);font-family:'Playfair Display',serif;font-style:italic;font-weight:700;font-size:14px;line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;transition:background .2s,color .2s;}
   .info-btn:hover,.info-btn:focus-visible{background:var(--cat);border-color:var(--cat);color:var(--cat-ink);outline:none;}
 
@@ -244,6 +251,7 @@
     <div class="cat-row">
       <span class="cat-pill" id="catPill">Categoría</span>
       <button class="info-btn" id="infoBtn" type="button" aria-label="¿Qué es esta categoría?">i</button>
+      <img class="cat-logo" id="catLogo" alt="" hidden>
     </div>
     <div class="meta-rest" id="metaRest"></div>
     <div class="meta-loc" id="metaLoc"></div>
@@ -289,7 +297,10 @@
 
 <div class="modal" id="infoModal" hidden>
   <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
-    <h2 id="infoTitle">Categoría</h2>
+    <div class="modal-head">
+      <h2 id="infoTitle">Categoría</h2>
+      <img class="modal-logo" id="infoLogo" alt="" hidden>
+    </div>
     <p id="infoText"></p>
     <p class="modal-note">En Flambao cada mesa tiene una intención: eliges la que encaja con lo que buscas hoy.</p>
     <button class="modal-close" id="infoClose" type="button">Entendido</button>
@@ -610,7 +621,7 @@
     'cena + karaoke':         { color:'#D9C6F2', ink:'#1d1d1b', dark:'#6B3FA0', texto:'Viernes de 20:00 a 00:00 h: cena y cara-oke en UMusic Piano Bar Casa Chicote. El menú completo cuesta 45 €.' },
     'cena + dj con pianista': { color:'#C2DBF5', ink:'#1d1d1b', dark:'#2A5C94', texto:'Jueves: cena con música en directo, DJ y pianista en UMusic Piano Bar Casa Chicote. 2 soft drinks o 1 copa por 15 €.' },
     'cena + flamenco':        { color:'#F8C4C0', ink:'#1d1d1b', dark:'#A8433D', texto:'Domingo: cena con flamenco en UMusic Piano Bar Casa Chicote. 2 soft drinks o 1 copa por 15 €.' },
-    'cata + picoteo':         { color:'#F5D5B8', ink:'#1d1d1b', dark:'#95592A', texto:'De 18:30 a 20:30 h: cata de vino blanco y vino tinto con picoteo y música en directo en UMusic Piano Bar Casa Chicote. 49 €.' },
+    'cata + picoteo':         { color:'#F5D5B8', ink:'#1d1d1b', dark:'#95592A', logo:'la-vina-madrilena.png', logoAlt:'La Viña Madrileña', texto:'De 18:30 a 20:30 h: cata de vino blanco y vino tinto con picoteo y música en directo en UMusic Piano Bar Casa Chicote. 49 €.' },
     'cenas flambao':          { color:'#C5E8CB', ink:'#1d1d1b', dark:'#2F7A45', texto:'La cena Flambao de los miércoles en UMusic Piano Bar Casa Chicote: ocho asientos para conocer gente nueva.' },
     'abierto al amor':     { color:'#D62828', texto:'Para quienes quieren abrirse al amor. Una mesa con la intención de conocer a alguien especial alrededor de una buena cena.' },
     'negocios':            { color:'#2563C9', texto:'Para hacer contactos profesionales. Networking cara a cara y alrededor de una mesa, mucho más natural que un evento de negocios.' },
@@ -657,6 +668,12 @@
   const infoModal = document.getElementById('infoModal');
   document.getElementById('infoTitle').textContent = categoria;
   document.getElementById('infoText').textContent = catInfo.texto;
+  // Logo del patrocinador/colaborador de la categoría (si tiene): junto a la etiqueta y en el pop-up de información
+  if(catInfo.logo){
+    ['catLogo','infoLogo'].forEach(id => { const im = document.getElementById(id); im.src = catInfo.logo; im.alt = catInfo.logoAlt || ''; im.hidden = false; });
+    document.getElementById('catPill').classList.add('con-logo');
+    window.addEventListener('load', ajustarEtiqueta);
+  }
   document.getElementById('infoBtn').addEventListener('click', () => { infoModal.hidden = false; });
   document.getElementById('infoClose').addEventListener('click', () => { infoModal.hidden = true; });
   infoModal.addEventListener('click', (e) => { if(e.target === infoModal) infoModal.hidden = true; });
