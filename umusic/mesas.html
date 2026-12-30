@@ -143,7 +143,10 @@ src="https://www.facebook.com/tr?id=1641532077166499&ev=PageView&noscript=1"/></
 <script>
 (function () {
   var PIXEL_ID = '1641532077166499';
-  var PRECIO = 3.99, MONEDA = 'EUR';
+  var MONEDA = 'EUR';
+  // Precio de cada mesa (igual que en unit-table.html y functions/index.js)
+  var PRECIOS_MESA = { 'Cena + Karaoke': 45, 'Cena + DJ con pianista': 15, 'Cena + Flamenco': 15, 'Cata + Picoteo': 49 };
+  function precioMesa() { return PRECIOS_MESA[estado.categoria] || 3.99; }
   // Restaurante sacado de la URL: flambao.com/brickell/ -> "brickell"
   var REST = (location.pathname.split('/').filter(Boolean)[0] || 'home');
   var estado = { categoria: null, fecha: null, hora: null };
@@ -191,9 +194,9 @@ src="https://www.facebook.com/tr?id=1641532077166499&ev=PageView&noscript=1"/></
     fecha: function (dia, hora, cat) {
       if (cat) estado.categoria = cat;
       estado.fecha = dia; estado.hora = hora;
-      track('AddToCart', reserva({ value: PRECIO, currency: MONEDA }));
+      track('AddToCart', reserva({ value: precioMesa(), currency: MONEDA }));
     },
-    confirmarAsiento: function () { track('InitiateCheckout', reserva({ value: PRECIO, currency: MONEDA })); },
+    confirmarAsiento: function () { track('InitiateCheckout', reserva({ value: precioMesa(), currency: MONEDA })); },
     lead: function (d) {
       d = d || {};
       if (typeof fbq === 'function') {
@@ -206,7 +209,7 @@ src="https://www.facebook.com/tr?id=1641532077166499&ev=PageView&noscript=1"/></
       }
       track('Lead', reserva());
     },
-    compra: function () { return track('Purchase', reserva({ value: PRECIO, currency: MONEDA })); },
+    compra: function () { return track('Purchase', reserva({ value: precioMesa(), currency: MONEDA })); },
     compartir: function () { track('Compartir', reserva(), false); },
     descargaApp: function () { track('Descarga_App', reserva(), false); }
   };
