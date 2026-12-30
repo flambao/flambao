@@ -193,8 +193,28 @@
   /* Gyms: 4 botones 2x2, todos verdes (Conocer Gente Nueva) */
   .cat-grid.gyms{grid-template-columns:1fr 1fr;gap:10px;}
   .cat-grid.gyms .cat-btn{padding:clamp(22px,9vw,32px) 6px;}
+  /* Sin vídeo: las opciones ocupan la pantalla */
+  .video-wrap{height:auto;min-height:calc(100vh - var(--topbar-h));min-height:calc(100dvh - var(--topbar-h));display:flex;}
+  .video-wrap .cat-overlay{position:relative;inset:auto;flex:1;width:100%;overflow:visible;background:#0f172f;padding-bottom:76px;transition:none;}
+  .video-wrap .ov-step{margin-top:18px;}
   .cat-btn[data-cat="David Lloyd"],.cat-btn[data-cat="Go Fit"],.cat-btn[data-cat="Forus Gym"],.cat-btn[data-cat="Viva Gym"]{background:#3FA34D;color:#fff;}
   .ov-day[data-cat="David Lloyd"],.ov-day[data-cat="Go Fit"],.ov-day[data-cat="Forus Gym"],.ov-day[data-cat="Viva Gym"]{background:#3FA34D;}
+  /* ===== Fondo foto de gym (borrosa) y opciones en el verde de "Síguenos + Planes" ===== */
+  .video-wrap{background:linear-gradient(180deg,rgba(28,20,16,.62) 0%,rgba(28,20,16,.34) 30%,rgba(28,20,16,.16) 58%,rgba(28,20,16,.58) 100%),url('fondo-after-gym.jpg') center/cover no-repeat;}
+  .video-wrap .cat-overlay{background:transparent;}
+  @media(min-width:700px){ .hero-media{background:#2b211a;} }
+  .cat-overlay .ov-rest,.cat-overlay .cat-hint,.cat-overlay .ov-back{text-shadow:0 1px 6px rgba(0,0,0,.75);}
+  .cat-overlay .cat-btn[data-cat],.ss-cats .cat-btn[data-cat],.cat-overlay .ov-day[data-cat]{background:#7A5F55;color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:4px;box-shadow:0 4px 14px rgba(0,0,0,.28);}
+  .cat-overlay .cat-btn[data-cat]:hover,.cat-overlay .ov-day[data-cat]:hover{background:#8A6C61;}
+  .cat-overlay .ov-day .to-day,.cat-overlay .ov-day .to-time{color:#fff;}
+  /* ===== After-Gym: título centrado arriba; botones rectos, iguales y centrados abajo, dentro de la foto ===== */
+  .cat-overlay .ov-rest{text-align:center;}
+  .video-wrap .cat-overlay{padding:26px 20px 34px;}
+  .video-wrap .ov-step{margin-top:auto;align-items:center;}
+  .cat-overlay .cat-grid.gyms,.cat-overlay .ov-days-list{width:100%;max-width:420px;margin:0 auto;}
+  .cat-overlay .cat-grid.gyms{grid-template-columns:1fr 1fr;gap:12px;}
+  .cat-overlay .cat-grid.gyms .cat-btn{height:76px;padding:0 8px;display:flex;align-items:center;justify-content:center;}
+  .cat-overlay .ov-day{height:64px;padding:0 20px;}
 </style>
 <link rel="prefetch" href="unit-table.html">
 <!-- Meta Pixel Code (FLAMBAO) -->
@@ -230,16 +250,11 @@ src="https://www.facebook.com/tr?id=1641532077166499&ev=PageView&noscript=1"/></
   <!-- ===== Vídeo (arranca solo, categorías se superponen al acabar) + fotos ===== -->
   <div class="hero-media">
     <div class="video-wrap">
-      <video id="samVideo" src="gym-corto.mp4" muted autoplay playsinline></video>
-      <button class="video-mute-btn" id="muteBtn" title="Sonido">🔊</button>
-      <button class="sound-hint" id="soundHint" type="button" hidden>🔊 Toca para activar el sonido</button>
-
-      <div class="cat-overlay" id="catOverlay">
+      <div class="cat-overlay revealed" id="catOverlay">
         <div class="ov-rest">
           <span class="rest-eyebrow">After-Gym · Majadahonda</span>
           <h1 class="rest-title">Denominación de Origen <em>Majadahonda</em></h1>
           <p class="rest-location">📍 C/ Manuel de Falla, 3, 28222 Majadahonda, Madrid</p>
-          <p class="rest-tagline">After-Gym: cena con gente de David Lloyd, Go Fit, Forus Gym y Viva Gym. ¡Entrena y cena en buena compañía!</p>
         </div>
 
         <div class="ov-step" id="ovCats">
@@ -258,7 +273,6 @@ src="https://www.facebook.com/tr?id=1641532077166499&ev=PageView&noscript=1"/></
           <button class="ov-back" id="ovBack" type="button">← Cambiar de gym</button>
         </div>
 
-        <button class="replay-btn" id="replayBtn" type="button">↻ Volver a ver el vídeo</button>
       </div>
 
       <button class="mesa-reopen" id="mesaReopen" type="button">Ver mi mesa ↑</button>
@@ -271,7 +285,7 @@ src="https://www.facebook.com/tr?id=1641532077166499&ev=PageView&noscript=1"/></
 
   <!-- ===== UNIT TABLE: pop-up grande (tapa título, vídeo y fotos; debajo, cambiar categoría / día) ===== -->
   <div class="mesa-sheet" id="mesaSheet" aria-hidden="true">
-    <button class="mesa-sheet-handle" id="mesaSheetClose" type="button" aria-label="Bajar la mesa y ver el vídeo">⌄&nbsp; Bajar y ver el vídeo</button>
+    <button class="mesa-sheet-handle" id="mesaSheetClose" type="button" aria-label="Cerrar la mesa y volver a las opciones">⌄&nbsp; Volver a las opciones</button>
     <iframe id="mesaFrame" title="Tu mesa Flambao" allow="payment *; web-share *"></iframe>
     <div class="sheet-switch" id="sheetSwitch">
       <p class="ss-title">Cambiar de categoría</p>
@@ -440,98 +454,9 @@ src="https://www.facebook.com/tr?id=1641532077166499&ev=PageView&noscript=1"/></
     return out;
   })();
 
-  // ── Vídeo de Samantha: arranca solo CON SONIDO; las categorías salen encima al terminar ──
-  const samVideo = document.getElementById('samVideo');
-  const muteBtn = document.getElementById('muteBtn');
-  const soundHint = document.getElementById('soundHint');
-  const catOverlay = document.getElementById('catOverlay');
-  const videoWrap = samVideo.parentElement;
-
-  // ── Franja inferior de prueba social (vídeo "ya hay gente apuntándose") ──
-  const socialStrip = document.getElementById('socialStrip');
-  const socialVideo = document.getElementById('socialVideo');
-
-  function activarSonido(){
-    samVideo.muted = false;
-    muteBtn.textContent = '🔊';
-    soundHint.hidden = true;
-    if(samVideo.paused && !samVideo.ended) samVideo.play().catch(() => {});
-  }
-  // Arranca SIEMPRE (primero en mudo, que los navegadores permiten) y después intenta activar el sonido.
-  // Si el navegador no deja el sonido hasta que la persona toque la pantalla, muestra el aviso y lo activa en el primer toque.
-  function esperarToque(){
-    samVideo.muted = true;
-    muteBtn.textContent = '🔇';
-    if(samVideo.paused && !samVideo.ended) samVideo.play().catch(() => {});
-    soundHint.hidden = false;
-    const eventos = ['pointerup', 'touchend', 'click', 'keydown'];
-    const alPrimerToque = () => {
-      eventos.forEach(ev => document.removeEventListener(ev, alPrimerToque, true));
-      if(!samVideo.ended) activarSonido(); else soundHint.hidden = true;
-    };
-    eventos.forEach(ev => document.addEventListener(ev, alPrimerToque, true));
-  }
-  function arrancarVideo(){
-    samVideo.muted = true;
-    // Vigilante: si en cualquier momento el vídeo se para sin haber acabado (iOS lo pausa al quitar el mudo sin toque,
-    // o se queda congelado), lo reanudamos en mudo y mostramos el aviso para activar el sonido con un toque.
-    let alertado = false;
-    const alPausar = () => { if(samVideo.ended) return; if(!alertado){ alertado = true; esperarToque(); }else{ samVideo.muted = true; muteBtn.textContent = '🔇'; samVideo.play().catch(() => {}); } };
-    samVideo.addEventListener('pause', alPausar);
-    let ultimo = -1, quieto = 0;
-    const vigia = setInterval(() => {
-      if(samVideo.ended){ clearInterval(vigia); return; }
-      if(!samVideo.paused && samVideo.currentTime === ultimo){
-        if(++quieto >= 3){ quieto = 0; samVideo.muted = true; samVideo.play().catch(() => {}); if(!alertado){ alertado = true; esperarToque(); } }
-      }else{ quieto = 0; }
-      ultimo = samVideo.currentTime;
-    }, 700);
-    const p = samVideo.play();
-    const intentarSonido = () => {
-      samVideo.muted = false;
-      muteBtn.textContent = '🔊';
-    };
-    if(p && p.then) p.then(intentarSonido).catch(esperarToque); else intentarSonido();
-  }
-
-  samVideo.addEventListener('ended', () => {
-    samVideo.classList.add('blurred');
-    soundHint.hidden = true;
-    catOverlay.classList.add('revealed');
-    socialStrip.classList.add('revealed');
-    socialVideo.play().catch(() => {});
-  });
-
-  // Volver a ver el vídeo sin refrescar la página
-  document.getElementById('replayBtn').addEventListener('click', () => {
-    catOverlay.classList.remove('revealed');
-    mostrarPasoCategorias();
-    samVideo.classList.remove('blurred');
-    soundHint.hidden = true;
-    samVideo.currentTime = 0;
-    samVideo.muted = false;
-    muteBtn.textContent = '🔊';
-    const p = samVideo.play();
-    if(p && p.catch) p.catch(() => { samVideo.muted = true; muteBtn.textContent = '🔇'; samVideo.play().catch(() => {}); });
-  });
-
-  muteBtn.addEventListener('click', () => {
-    samVideo.muted = !samVideo.muted;
-    muteBtn.textContent = samVideo.muted ? '🔇' : '🔊';
-    if(!samVideo.muted) soundHint.hidden = true;
-  });
-  soundHint.addEventListener('click', activarSonido);
-
   // ── Entrada por enlace de invitación (…?categoria=…&dia=…&hora=…&invita=…) ──
   const URL_PARAMS = new URLSearchParams(window.location.search);
   const INVITE_CAT = Object.keys(TABLE_OPTIONS).find(c => c.toLowerCase() === (URL_PARAMS.get('categoria') || '').trim().toLowerCase()) || '';
-
-  if(INVITE_CAT){
-    samVideo.removeAttribute('autoplay');
-    samVideo.pause();
-  }else{
-    arrancarVideo();
-  }
 
   // ── Categorías → días → Unit Table (pop-up sobre el vídeo) ──
   let selectedCat = null;
@@ -700,10 +625,6 @@ src="https://www.facebook.com/tr?id=1641532077166499&ev=PageView&noscript=1"/></
   // Enlace de invitación antiguo al index: salta a la categoría y abre la mesa en modo invitado
   (function entradaPorInvitacion(){
     if(!INVITE_CAT) return;
-    samVideo.classList.add('blurred');
-    catOverlay.classList.add('revealed');
-    socialStrip.classList.add('revealed');
-    socialVideo.play().catch(() => {});
     selectCategory(INVITE_CAT, false);
 
     const diaInv = (URL_PARAMS.get('dia') || '').trim();
